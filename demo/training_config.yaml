@@ -1,0 +1,126 @@
+gpu_env:
+  num_gpus: 2
+  vllm:
+    use_vllm: false
+  training:
+    gradient_accumulation_steps: 1
+    per_device_train_batch_size: 8
+    per_device_eval_batch_size: 8
+    learning_rate: 0.0001
+  custom_training: null
+  data:
+    batch_size: 1
+retriever:
+  retriever_tag: qwen3-embedding-0.6b
+  encoder_name_or_path: Qwen/Qwen3-Embedding-0.6B
+  custom_encoder_name_or_path: null
+  tokenizer_name_or_path: null
+  custom_tokenizer_name_or_path: null
+  encoder_query_max_length: 256
+  use_fp16: true
+  top_k: 3
+  retrieval_batch_size: 128
+  corpus_path: /projects/prjs1729/data/LatentRAG/data/corpus
+  corpus_file: wiki18_100w.jsonl
+  corpus_index_folder: wiki18_100w_qwen3-embedding-0.6b_fp16_shard
+  faiss_gpu: true
+  attn_implementation: flash_attention_2
+  dropout: 0
+  encoder_trainable: true
+  encoder_lora:
+    use_lora: true
+    lora_name_or_path: null
+    lora_r: 16
+    lora_alpha: 64
+    lora_dropout: 0
+    lora_target_modules: q_proj,k_proj,v_proj,o_proj,down_proj,up_proj,gate_proj
+    use_rslora: false
+  share_encoder: false
+model:
+  model_tag: LatentRAG_Qwen2.5-7B
+  model_class: LatentRAG
+  model_name_or_path: Qwen/Qwen2.5-7B
+  attn_implementation: flash_attention_2
+  use_cache: true
+  use_chat_template: true
+  max_turns: 4
+  max_gen_tokens: 512
+  n_token_per_step: 1
+  projector_type: self_attn
+  self_thought_projector_type: null
+  self_subquery_projector_type: null
+  projector_path: null
+  self_thought_projector_path: null
+  self_subquery_projector_path: null
+  num_latent_thought_tokens: 4
+  num_latent_subquery_tokens: 16
+  base_model_trainable: true
+  projector_trainable: true
+  self_thought_projector_trainable: true
+  self_subquery_projector_trainable: true
+  lora:
+    use_lora: true
+    lora_name_or_path: null
+    lora_r: 16
+    lora_alpha: 64
+    lora_dropout: 0.1
+    lora_target_modules: q_proj,k_proj,v_proj,o_proj,down_proj,up_proj,gate_proj
+    use_rslora: false
+data:
+  batch_size: 1
+  n_bins: 200
+  max_seq_length: 3000
+  min_seq_length: 0
+  filter_em_correct: true
+  filter_cover_em_correct: false
+  filter_llm_judge_correct: false
+  data_tag: Search-R1_Qwen2.5-7B
+  data_path: /projects/prjs1729/data/LatentRAG/data/reasoning_steps
+  train_files:
+  - nq/train/Search-R1_Qwen2.5-7B_qwen3-embedding-0.6b_negk_15_reasoning_steps.json
+  - hotpotqa/train/Search-R1_Qwen2.5-7B_qwen3-embedding-0.6b_negk_15_reasoning_steps.json
+  eval_files: null
+  split_train_eval_set: true
+  num_eval_samples: 256
+training:
+  seed: 42
+  bf16: true
+  gradient_checkpointing: true
+  num_train_epochs: 5
+  dataloader_num_workers: 0
+  deepspeed: deepspeed/ds_zero1_config.json
+  warmup_steps: 500
+  learning_rate: 0.0001
+  gradient_accumulation_steps: 1
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size: 8
+  logging_steps: 10
+  eval_strategy: steps
+  eval_steps: 200
+  eval_on_start: true
+  output_dir: trainer_output
+  overwrite_output_dir: true
+  save_strategy: best
+  save_total_limit: 1
+  save_only_model: true
+  metric_for_best_model: eval_loss
+  greater_is_better: false
+  report_to: wandb
+  run_name: ''
+custom_training:
+  align_loss: kl_rank_loss
+  neg_k: 15
+  temperature: 0.03
+  align_mse_loss_weight: 10.0
+  align_nce_loss_weight: 1.0
+  align_loss_weight: 1.0
+  gen_loss_weight: 1.0
+  self_decode_thought_gen_loss_weight: 1.0
+  self_decode_subquery_gen_loss_weight: 1.0
+  align_retriever: true
+  decode_thought: true
+  decode_subquery: true
+  thought_constrained_generation: true
+  label_smoothing: 0.0
+vllm:
+  use_vllm: false

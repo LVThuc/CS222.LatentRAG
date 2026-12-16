@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LatentRAG · Retrieval trace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f3;color:#19342e;font:16px/1.5 system-ui,sans-serif}main{max-width:790px;margin:auto;padding:32px 22px 60px}header,.row,nav,button,.brand{display:flex;align-items:center;gap:10px}header,.row{justify-content:space-between}.brand{font-size:21px;letter-spacing:-.9px;font-weight:700}small,time,.badge{font:13px monospace;color:#526860}.badge{background:#f9edd6;color:#835715;border-radius:30px;padding:7px 12px}h1{font:normal clamp(36px,6vw,52px) Georgia;letter-spacing:-2px;margin:42px 0 20px}section{background:white;border:1px solid #dbe1d9;border-radius:19px;padding:21px;box-shadow:0 4px 12px #23453906}button,textarea{font:inherit;cursor:pointer;color:inherit;border:none}nav{background:#eef1ed;border-radius:12px;padding:4px;gap:3px}button{justify-content:center;border-radius:9px;background:transparent;font-size:15px;font-weight:600;padding:11px 14px}nav button{flex:1;color:#60716a}button[aria-pressed=true]{background:white;color:#10664f;box-shadow:0 1px 5px #173e3220}textarea{resize:vertical;cursor:text;background:white;border:1px solid #dbe1d9;padding:13px;border-radius:10px;width:100%;min-width:0}section .row{margin-top:16px}#run{background:#10664f;color:white;white-space:nowrap;padding:14px 22px}#run:hover{background:#084937}h2{font-size:19px;letter-spacing:-.6px;margin:30px 0 18px}time{font-size:17px;color:#10664f}article{margin-left:10px;border-left:1px solid #bdd1c8;padding:0 0 22px 26px;position:relative;animation:enter .25s ease}article:before{content:'';position:absolute;left:-6px;top:6px;width:11px;height:11px;background:#158664;border-radius:50%;outline:4px solid #f6f7f3}article:last-child{border-color:transparent}article b{font-size:14px}p{margin:5px 0 0}aside{background:white;border:1px solid #dbe1d9;border-radius:12px;padding:12px 16px;margin-top:7px;font-size:15px}.answer aside{background:#daf1e5;color:#10583f;font:25px Georgia}#trace:empty:after{content:'Run a question to see each retrieval step.';display:block;text-align:center;padding:45px 10px;border:1px dashed #bdccc4;border-radius:15px;color:#60716a}footer{text-align:center;color:#60716a;font-size:13px;margin-top:18px}@keyframes enter{from{opacity:0;transform:translateY(5px)}}@media(max-width:620px){main{padding:20px 15px}section{padding:12px}section .row{display:grid;grid-template-columns:100%}button{padding:11px 4px;font-size:14px}h1{margin-top:28px}textarea{height:70px}article{padding-left:18px}}
+</style>
+<main>
+<header><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke-width="3"><path d="M2 22 17 30 32 22" stroke="#236caf"/><path d="M2 16 17 24 32 16" stroke="#20a989"/><path d="M3 10 17 3 31 10 17 17Z" stroke="#10664f"/></svg>LatentRAG</div><span class="badge">Simulation</span></header>
+<h1>Follow the retrieval</h1>
+<section><nav><button aria-pressed="true">CoT RAG</button><button aria-pressed="false">LatentRAG</button></nav>
+<div class="row"><textarea rows="2" aria-label="Question" placeholder="Ask a question"></textarea><button id="run">▶ &nbsp; Run</button></div></section>
+<div class="row"><h2>Retrieval trace</h2><time>0.00 s</time></div>
+<div id="trace" aria-live="polite"></div>
+<footer>Scripted examples · Timer measures playback only</footer>
+</main>
+<script>
+const [initial,steps,answer]=['Which river flows through the capital of France?',[
+['Identify the capital of France.','capital of France','France','Paris is the capital of France.'],
+['Look for the river that crosses Paris.','river through Paris','Paris','The Seine flows through the heart of Paris.']],'The Seine']
+const get=s=>document.querySelector(s),question=get('textarea'),trace=get('#trace'),timer=get('time'),run=get('#run'),buttons=document.querySelectorAll('nav button')
+question.value=initial
+let mode=0,frame
+function reset(){
+ cancelAnimationFrame(frame)
+ trace.replaceChildren()
+ timer.textContent='0.00 s'
+ run.textContent='▶  Run'
+}
+buttons.forEach((b,i)=>b.onclick=()=>{
+ if(mode===i)return
+ reset()
+ mode=i
+ buttons.forEach((btn,j)=>btn.setAttribute('aria-pressed',i===j))
+})
+question.oninput=reset
+run.onclick=()=>{
+ reset()
+ run.textContent='↻  Restart'
+ if(question.value.trim()!==initial){
+ trace.textContent=question.value.trim()?'Custom questions need the inference backend. This simulation only supports the opening question.':'Enter a question.'
+ run.textContent='▶  Run'
+ return
+ }
+ const events=[]
+ let at=0
+ function add(delay,label,body='',card=false){events.push([at+=delay,label,body,card])}
+ steps.forEach(([thought,query,title,result],i)=>{
+ if(mode)add(350,'Latent query '+(i+1)+' · Retrieval started')
+ else{
+ add(450,'Reasoning '+(i+1),thought)
+ add(950,'Search query',query)
+ }
+ add(750,'Result '+(i+1)+' · '+title,result,true)
+ })
+ add(700,'Final answer',answer,true)
+ const start=performance.now()
+ function tick(){
+ const elapsed=performance.now()-start
+ timer.textContent=(elapsed/1000).toFixed(2)+' s'
+ while(events.length&&elapsed>=events[0][0]){
+ const [,label,body,card]=events.shift(),item=document.createElement('article')
+ item.innerHTML='<div class="row"><b>'+label+'</b><small>'+timer.textContent+'</small></div>'
+ if(body){const node=document.createElement(card?'aside':'p');node.textContent=body;item.append(node)}
+ if(!events.length)item.className='answer'
+ trace.append(item)
+ }
+ if(events.length)frame=requestAnimationFrame(tick)
+ else run.textContent='↻  Replay'
+ }
+ tick()
+}
+</script></html>
