@@ -80,7 +80,7 @@ Khớp trực tiếp với **Slides 15–20** trong `LatentRAG_Seminar.pdf` (th�
 1. **Sao chỉ có 4 thought tokens sinh song song mà vẫn ngang autoregressive CoT (~122 tokens)?**
    - 4 special tokens đi qua đủ **28 layers** với causal attention (không độc lập, vẫn attend đầy đủ lên question + docs + các thought token trước) và lưu vào KV cache cho bước sau.
    - Mỗi vector là **3,584-dim continuous (`bf16`)**, bỏ hết chữ rào đón ngữ pháp thừa của text CoT; **LogitLens (Fig. 7)** cho thấy 1 latent token chứa thẳng cả cụm concept như `William Goldman`, `nationality`.
-   - **`\mathcal{L}_{\mathrm{dec}}`** lúc train ép 4 vectors reconstruct nguyên văn đoạn text CoT (~120 tokens) → tạo semantic bottleneck thực thụ (bỏ đi tụt −2,85 EM).
+   - **$\mathcal{L}_{\mathrm{dec}}$** lúc train ép 4 vectors reconstruct nguyên văn đoạn text CoT (~120 tokens) → tạo semantic bottleneck thực thụ (bỏ đi tụt −2,85 EM).
    - Multi-hop QA chủ yếu là xác định bridge entity + `[Docs]` vẫn là text trong context + có riêng 16 latent subquery tokens lo phần truy vấn.
 2. **Giới hạn của LatentRAG là gì?**
    - 1 prefill pass có **constant depth (28 layers)** → hợp với *knowledge-intensive multi-hop QA*, nhưng **không thay được autoregressive CoT** (hoặc autoregressive latent kiểu Coconut) trên các bài toán toán học/coding đòi hỏi chuỗi suy luận logic sâu nhiều bước.
