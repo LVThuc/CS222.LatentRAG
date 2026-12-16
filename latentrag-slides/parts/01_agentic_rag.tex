@@ -1,0 +1,119 @@
+%=======================================================================
+%  PHẦN 1 — Từ Single-step RAG đến Agentic RAG
+%=======================================================================
+\section{Agentic RAG}
+
+\SectionSlide{1. Agentic RAG}{Tiếp nối bài giảng RAG cơ bản}{%
+1.1 Khi Single-step RAG không đủ (Multi-hop QA)\\[2pt]
+1.2 Vòng lặp Reason -- Search -- Act của Agentic RAG\\[2pt]
+1.3 Từ Prompting đến RL Search Agents}
+
+%--------------------------------------------------------------- Slide 4
+\begin{frame}{1.1 Khi Single-step RAG không đủ}{Multi-hop QA}
+\vspace{0.02cm}
+\begin{center}
+  \PaperBox[width=0.97\linewidth,height=2.80cm]{fig2a_explicit.png}
+\end{center}
+
+\vspace{0.08cm}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.485\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.32em,rounded=true]{block body}
+      {\HeavyFont\fontsize{7.9}{9.6}\selectfont\color{WarmRed}\ding{55}~~Vì sao Single-step RAG thất bại?}\par\vspace{0.10em}
+      {\fontsize{7.1}{9.1}\selectfont Chỉ retrieve \textbf{1 lần} từ câu hỏi gốc. Vì \textbf{bridge entity} (\textit{Sébastien Buemi}) vắng mặt ở đề bài, hệ thống chỉ tìm thấy bài cuộc đua mà thiếu năm sinh.}
+    \end{beamercolorbox}
+  \end{column}
+  \begin{column}{0.485\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.32em,rounded=true]{block body}
+      {\HeavyFont\fontsize{7.9}{9.6}\selectfont\color{Accent}\ding{51}~~Cách Agentic RAG xử lý}\par\vspace{0.10em}
+      {\fontsize{7.1}{9.1}\selectfont Xen kẽ \textbf{Generation} (\texttt{[Thought]} + \texttt{[Subquery]}) và \textbf{Retrieval} nhiều hop: tìm ra \textit{Sébastien Buemi} ở hop 1 $\to$ query năm sinh ở hop 2 $\to$ \textbf{1988}.}
+    \end{beamercolorbox}
+  \end{column}
+\end{columns}
+
+\Takeaway{Với Multi-hop QA, agent cần đọc evidence trung gian rồi mới biết subquery tiếp theo phải hỏi gì.}
+\PaperSrc{5}{Hình 2(a) -- Explicit Agentic RAG Pipeline}
+\note{Nối trực tiếp từ phần Stanford RAG lecture: với Single-step RAG, câu hỏi chỉ được retrieve một lần. Trong ví dụ trích từ Hình 2(a) của bài báo, tên Sébastien Buemi hoàn toàn vắng mặt trong câu hỏi gốc, nên một lượt retrieve không thể kéo về bài tiểu sử chứa năm sinh 1988. Agentic RAG giải quyết bằng cách xen kẽ bước Generation (Thought + Subquery) và Retrieval qua nhiều hop.}
+\end{frame}
+
+%--------------------------------------------------------------- Slide 5
+\begin{frame}{1.2 Agentic RAG: Vòng lặp Reason -- Search -- Act}
+\vspace{0.02cm}
+{\footnotesize\color{Ink}LLM đóng vai trò \textbf{search agent} tương tác lặp với retriever trên trajectory $I_t = (\tau_0, s_0, c_0, \dots, \tau_{t-1}, s_{t-1}, c_{t-1})$:}
+
+\vspace{0.08cm}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \useasboundingbox (0,0) rectangle (13.8,2.95);
+  \node[flowbox, text width=2.4cm, minimum height=0.95cm] (ctx) at (1.32,1.12)
+    {{\HeavyFont\color{Navy}Context $(q, I_t)$}\\\fontsize{6.8}{8.3}\selectfont Question + docs\\đã retrieve};
+  \node[accentbox, text width=2.5cm, minimum height=0.95cm] (llm) at (5.00,1.12)
+    {{\HeavyFont\color{Accent}LLM Agent}\\\fontsize{6.8}{8.3}\selectfont Sinh thought $\tau_t$\\(\texttt{<think>})};
+  \node[flowbox, draw=Navy!60, text width=2.15cm, minimum height=0.95cm] (act) at (8.42,1.12)
+    {{\HeavyFont\color{Navy}Action $o_t$}\\\fontsize{6.8}{8.3}\selectfont Search tiếp\\hay Answer?};
+  \node[warmbox, text width=2.45cm, minimum height=0.78cm] (search) at (12.22,1.92)
+    {{\HeavyFont\color{WarmRed}\texttt{<search>}}\\\fontsize{6.8}{8.3}\selectfont Sinh subquery $s_t$};
+  \node[greenbox, text width=2.45cm, minimum height=0.78cm] (ans) at (12.22,0.40)
+    {{\HeavyFont\color{PaperGreen}\texttt{<answer>}}\\\fontsize{6.8}{8.3}\selectfont Sinh final answer $a$};
+  \node[flowbox, draw=Accent, fill=white, text width=2.85cm, minimum height=0.70cm] (ret) at (5.00,2.54)
+    {{\HeavyFont\color{Accent}Dense Retriever}\\\fontsize{6.8}{8.3}\selectfont Trả về top-$k$ docs $c_t$};
+
+  \draw[flowarrow] (ctx.east) -- (llm.west);
+  \draw[flowarrow] (llm.east) -- (act.west);
+  \draw[warmarrow] (act.east) -- node[above, sloped, font=\MediumFont\fontsize{6.6}{7.8}\selectfont, text=WarmRed]{tìm tiếp} (search.west);
+  \draw[greenarrow] (act.east) -- node[below, sloped, font=\MediumFont\fontsize{6.6}{7.8}\selectfont, text=PaperGreen]{đủ evidence} (ans.west);
+  \draw[warmarrow] (search.north) |- node[pos=0.72, above, flowlabel]{text subquery $s_t$} (ret.east);
+  \draw[flowarrow] (ret.west) -| node[pos=0.22, above, flowlabel]{append $c_t$ vào $I_{t+1}$} (ctx.north);
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.04cm}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.32\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.34em,rounded=true]{block body}
+      {\HeavyFont\fontsize{7.8}{9.6}\selectfont\color{Navy}1. Dynamic hop count}\par\vspace{0.08em}
+      {\fontsize{7.1}{9.0}\selectfont Câu dễ dừng sau 1 lượt; câu phức tạp tự mở rộng nhiều lượt.}
+    \end{beamercolorbox}
+  \end{column}
+  \begin{column}{0.32\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.34em,rounded=true]{block body}
+      {\HeavyFont\fontsize{7.8}{9.6}\selectfont\color{Navy}2. Adaptive query rewriting}\par\vspace{0.08em}
+      {\fontsize{7.1}{9.0}\selectfont Tự chia nhỏ và viết lại subquery $s_t$ theo thông tin mới nhận được.}
+    \end{beamercolorbox}
+  \end{column}
+  \begin{column}{0.32\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.34em,rounded=true]{block body}
+      {\HeavyFont\fontsize{7.8}{9.6}\selectfont\color{Navy}3. Self-correction}\par\vspace{0.08em}
+      {\fontsize{7.1}{9.0}\selectfont Nếu docs bị nhiễu hoặc thiếu evidence, agent chủ động query lại.}
+    \end{beamercolorbox}
+  \end{column}
+\end{columns}
+
+\Source{ReAct (2023) · IRCoT (2023) · Search-R1 (2025) · LatentRAG (2026) Sec. 3}
+\note{Giải thích vòng lặp chuẩn của Agentic RAG: ở lượt $t$, LLM đọc context gồm question và trajectory $I_t$, sinh thought $\tau_t$ rồi chọn action $o_t$. Nếu chọn search, text subquery $s_t$ được gửi tới Dense Retriever để lấy top-$k$ docs $c_t$ nối vào $I_{t+1}$; nếu đã đủ evidence thì xuất answer $a$ và dừng.}
+\end{frame}
+
+%--------------------------------------------------------------- Slide 6
+\begin{frame}{1.3 Agentic RAG: Từ Prompting đến RL}
+\vspace{0.08cm}
+\centering
+\renewcommand{\arraystretch}{1.20}
+\setlength{\tabcolsep}{4pt}
+\fontsize{7.3}{9.1}\selectfont
+\begin{tabular}{@{} >{\HeavyFont\color{Navy}\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}p{2.65cm} >{\raggedright\arraybackslash}p{4.65cm} r r @{}}
+\toprule
+\textbf{Nhánh} & \textbf{Đại diện} & \textbf{Cách điều khiển / huấn luyện} & \textbf{EM (\%)} & \textbf{Latency (ms)} \\
+\midrule
+\Dim{Single-step} & \Dim{Naive RAG} & \Dim{Retrieve 1 lần cố định rồi generate answer} & \Dim{25,67} & \Dim{359} \\
+Prompting / CoT & ReAct, IRCoT, Iter-RetGen, Search-o1 & Dùng prompt để xen kẽ CoT \& search (không train search policy) & 27,48--30,26 & 1.609--4.937 \\
+SFT / Adaptive & Self-RAG, AutoRAG, DeepRAG & SFT trên synthetic trajectories để học khi nào cần retrieve & 35,76 & 3.224 \\
+\rowcolor{AccentSoft}
+RL Search Agents & R1-Searcher, \textbf{Search-R1}, \textbf{AutoRefine} & Formulate như MDP; tối ưu search policy bằng \textbf{RL} với EM reward & \Win{42,47--42,73} & \Warn{4.827--8.373} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.18cm}
+\Takeaway{RL Search Agents (Search-R1, AutoRefine) nâng \textbf{+17 điểm EM} so với Naive RAG (avg 7 benchmarks), nhưng đánh đổi bằng latency \textbf{gấp 13--23 lần}.}
+\PaperSrc{7}{Sec. 2 \& Table 1 (Qwen2.5-7B, Qwen3-Emb-0.6B, avg 7 benchmarks)}
+\note{Nhìn bức tranh tổng thể: từ prompting (ReAct, IRCoT, Search-o1), sang SFT (Self-RAG, DeepRAG), đến RL Search Agents (Search-R1, AutoRefine). Độ chính xác nhảy từ 25,67\% EM lên gần 43\%, nhưng latency vọt từ 359 ms lên 5--8 giây mỗi câu. Phần 2 sẽ mổ xẻ xem thời gian đó tốn ở đâu.}
+\end{frame}

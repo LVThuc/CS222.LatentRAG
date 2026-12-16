@@ -1,199 +1,239 @@
-<!-- # LatentRAG: Latent Reasoning and Retrieval for Efficient Agentic RAG -->
+# LatentRAG — Live Demo, Real-Dataset Benchmark & Slide Seminar (CS222)
 
-<h1 align="center">
-  <picture title="The green and blue gradients represent the latent thought tokens (green) and latent subquery tokens (blue) in the LatentRAG framework.">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/title_dark.svg">
-  <img src="assets/title.svg"
-       alt="LatentRAG"
-       height="32em"
-       align="absmiddle" 
-  /></picture>: Latent Reasoning and Retrieval for Efficient Agentic RAG
-</h1>
+Repository gọn nhẹ phục vụ thuyết trình seminar **Agentic RAG & LatentRAG** dựa trên paper NeurIPS 2026:
+**[LatentRAG: Latent Reasoning and Retrieval for Efficient Agentic RAG](https://arxiv.org/abs/2605.06285)** (*Yijia Zheng & Marcel Worring, University of Amsterdam*).
+
+Repository đã được tinh gọn để chỉ giữ lại đúng các thành phần cần thiết cho:
+1. **Live Demo** so sánh trực tiếp **Search-R1 (7B)** vs. **LatentRAG (7B)** trên toàn bộ **Wikipedia 2018** (21M đoạn văn) chỉ với **1 GPU 24 GiB**.
+2. **Real-Dataset Experiment** đo **Exact Match (EM)**, **F1**, **Retrieval Success** và **Latency (Avg / P50 / P95)** của Search-R1 vs. LatentRAG trên các bộ benchmark thật trong paper (FlashRAG: Bamboogle, HotpotQA, 2WikiMultiHopQA, MuSiQue, NQ, TriviaQA, PopQA).
+3. **Slide thuyết trình & Kịch bản** (LaTeX Beamer, giao diện UIT, 20 slides).
 
 <p align="center">
-  <a href="https://arxiv.org/abs/2605.06285"><img src="https://img.shields.io/badge/arXiv-2605.06285-b31b1b.svg" alt="arXiv" /></a>
-  <a href="https://github.com/zhengyijia/LatentRAG"><img src="https://img.shields.io/badge/GitHub-LatentRAG-blue" alt="Github" /></a>
-  <a href="https://huggingface.co/collections/zhengyijia142/latentrag-models"><img src="https://img.shields.io/badge/HuggingFace-Models-yellow.svg" alt="HuggingFace" /></a>
+  <img src="assets/framework.png" width="95%" alt="LatentRAG Framework" />
 </p>
 
-<p align="center">
-  <strong>Yijia Zheng, Marcel Worring</strong>
-  <br>
-  University of Amsterdam
-</p>
+---
 
-## Overview
+## 1. Cấu trúc thư mục
 
-This repository contains the official implementation of our NeurIPS 2026 paper: [LatentRAG: Latent Reasoning and Retrieval for Efficient Agentic RAG](https://arxiv.org/abs/2605.06285). LatentRAG is an efficient agentic RAG framework that shifts both reasoning and retrieval from discrete language space to continuous latent space, enabling end-to-end joint optimization of the LLM and the retrieval model while reducing overall latency by approximately 90%.
-
-### A simple and quick introduction to LatentRAG
-
-> People naturally use words to search for information, but does an AI agent need to do the same?
-
-In existing agentic RAG systems, an AI agent searches for information multiple times before answering a complex question. Each time, it must express its reasoning in text and turn its search intent into a text query. Generating text one token at a time makes this process slow, much like humans have to type out their queries word-by-word before searching online. AI agents and search systems both work with latent representations other than words, making it possible for AI agents to search without first converting their internal representations into words.
-
-LatentRAG explores this idea by moving both reasoning and retrieval from discrete language space to continuous latent space. Instead of generating text queries, the agent directly produces continuous latent representations and passes them to the retriever to search for relevant information. This latent reasoning and retrieval mechanism not only offers significant efficiency advantage, but also enables end-to-end differentiable joint optimization of the LLM and the retriever. Our experiments on seven benchmark datasets show that LatentRAG achieves performance comparable to existing agentic RAG methods while reducing inference latency by approximately 90%, substantially narrowing the latency gap with naive single-step RAG.
-
-<p align="center">
-  <picture>
-  <img src="assets/performance_efficiency_comparison.png" width="100%" alt="Performance and latency comparison on multi-hop QA datasets." title="LatentRAG achieves comparable performance to competitive agentic RAG methods such as Search-R1 and AutoRefine, while maintaining efficiency on par with naive single-step RAG." />
-  </picture>
-  <br />
-  <sub><span style="color: #888888;">Performance and latency comparison across multi-hop QA datasets. LatentRAG achieves comparable performance to competitive agentic RAG methods such as Search-R1 and AutoRefine, while maintaining efficiency on par with naive single-step RAG.</span></sub>
-</p>
-
-## Environment Setup
-
-The code has been tested with Python 3.10 and CUDA 12.8. To set up the environment, run the following commands:
-
-```shell
-conda create -n latent_rag_env python=3.10
-conda activate latent_rag_env
-bash install.sh
+```text
+latentrag/
+├── demo/                     # Backend live demo & benchmark trên 1 GPU
+│   ├── prepare.sh            # Setup trọn gói từ đầu (venv + tải weights/Wiki18 + build IVF + start)
+│   ├── setup.sh              # Tạo uv venv (demo-env) và cài packages
+│   ├── start.sh              # Compile scan.so + build offsets + chạy FastAPI server (port 8081)
+│   ├── warmup.sh             # Warmup model & OS page cache trước khi thuyết trình
+│   ├── smoke.sh / smoke.cu   # Smoke test CUDA và static HTTP
+│   ├── models.py             # Tải pinned checkpoints & Wiki18 shards (có resume + SHA-256)
+│   ├── manifest.json         # Danh sách weights: Qwen2.5-7B, LatentRAG adapter, Search-R1, Qwen3-Emb-0.6B
+│   ├── wiki.json             # Danh sách 211 FP16 embedding shards + Wiki18 corpus
+│   ├── index.py / build_ivf.py / scan.c / bench_ivf.py   # IVF routing + FP32 cosine rerank
+│   ├── engine.py             # Inference engine chạy chung Search-R1 & LatentRAG trên 1 GPU
+│   ├── server.py             # FastAPI NDJSON streaming server (127.0.0.1:8081)
+│   ├── check.py              # Kiểm tra nhanh cả 2 model qua API
+│   └── eval_benchmark.py     # Chạy experiment đo EM / F1 / Retrieval Success / Latency trên dataset thật
+├── visualizer/
+│   └── index.html            # Giao diện Web UI (live với server.py hoặc simulation độc lập)
+├── src/                      # Chỉ giữ đúng 6 module lõi từ repo gốc (LatentRAG, Encoder, EM/F1 utils)
+├── latentrag-slides/         # Slide Beamer hoàn chỉnh (20 slides) + PDF + file ZIP cho Overleaf
+└── assets/                   # Hình gốc từ paper
 ```
 
-## Training and Evaluation
+---
 
-Below are the training and evaluation scripts for running our model with the Qwen3-Embedding-0.6B retrieval model, covering the full pipeline from data preparation to training and evaluation. All commands should be executed from the root directory of this project.
+## 2. Yêu cầu hệ thống
 
-### (1) Download datasets
+Chạy trên máy Linux `x86_64` có CUDA (ví dụ máy thuê GPU):
 
-Download the Wikipedia 2018 corpus and the QA datasets
+- **GPU:** 1× GPU tối thiểu **24 GiB VRAM** (RTX 3090 / 4090 / A5000 / L4 / A100 / H100).
+- **RAM:** tối thiểu **64 GiB** (để giữ checkpoint inactive trên host RAM khi chuyển mode và cache các shard Wiki18).
+- **Ổ cứng trống:** tối thiểu **180 GiB** (~103 GB dữ liệu tải về gồm weights Qwen2.5-7B, Search-R1-7B, LatentRAG adapter, Qwen3-Embedding-0.6B, corpus Wiki18 và 211 embedding shards).
+- **Công cụ hệ thống:** `uv`, `curl`, `unzip`, `gcc` (hỗ trợ OpenMP, AVX2, FMA, F16C).
 
-```shell
-cd scripts/preprocessing
-bash download_corpus.sh
-bash download_qa_data.sh
+---
+
+## 3. Setup môi trường & Dữ liệu
+
+### Cách nhanh (1 lệnh trọn gói từ máy trắng)
+
+Chạy từ thư mục gốc của repo:
+
+```bash
+bash demo/prepare.sh
 ```
 
-The corpus will be stored in `data/corpus`, and the QA datasets will be stored in `data/qa_data`.
+Lệnh này tự động thực hiện tuần tự:
+1. Tạo môi trường ảo `demo-env` (Python 3.11) bằng `uv` và cài đúng phiên bản gói trong `demo/requirements.lock`.
+2. Tải song song toàn bộ checkpoints (`manifest.json`) và corpus + 211 shards Wiki18 (`wiki.json`) có kiểm tra SHA-256. Nếu đứt mạng giữa chừng, chỉ cần **chạy lại đúng lệnh trên để resume**.
+3. Giải nén `models/wiki/retrieval-corpus/wiki18_100w.zip`.
+4. Build chỉ mục IVF (`models/wiki/ivf.npz`, 16.384 cụm cầu) bằng GPU (~6 GiB VRAM).
+5. Compile C scanner (`demo/scan.so`), build byte offsets (`models/wiki/wiki18_100w.offsets`) và khởi động server demo.
 
-### (2) Build retrieval index
+### Chạy từng bước riêng (nếu muốn kiểm soát hoặc cập nhật trên máy đã có dữ liệu)
 
-```shell
-cd scripts/preprocessing
-bash build_corpus_index.sh
-# will build index for Qwen3-Embedding-0.6B
-# change the commented code in `build_corpus_index.sh` to build index for other retrieval models
+```bash
+# Bước 1: Kiểm tra nhanh CUDA và static HTTP (tùy chọn)
+bash demo/smoke.sh
+
+# Bước 2: Tạo venv và cài dependencies
+bash demo/setup.sh
+
+# Bước 3: Tải weights (Search-R1, Qwen2.5-7B, LatentRAG adapter, Qwen3-Emb-0.6B)
+python3 demo/models.py
+
+# Bước 4: Tải Wiki18 corpus + 211 FP16 embedding shards và giải nén
+WIKI_ONLY=1 python3 demo/models.py
+unzip -n models/wiki/retrieval-corpus/wiki18_100w.zip -d models/wiki
+
+# Bước 5: Build IVF index cho truy xuất nhanh trên CPU + FP32 cosine rerank
+demo-env/bin/python demo/build_ivf.py
 ```
 
-The built index files will be stored in `data/corpus/wiki18_100w_qwen3-embedding-0.6b_fp16_shard`.
+---
 
-For quick reproduction, we provide the precomputed indices on [Hugging Face](https://huggingface.co/collections/zhengyijia142/latentrag-corpus-index). You can download the indices constructed with `Qwen3-Embedding-0.6B` using the following command:
+## 4. Chạy Live Demo
 
-```shell
-huggingface-cli download zhengyijia142/wiki18_100w_qwen3-embedding-0.6b_fp16_shard \
-    --repo-type dataset \
-    --local-dir data/corpus/wiki18_100w_qwen3-embedding-0.6b_fp16_shard
+### 4.1. Khởi động backend trên máy GPU
+
+```bash
+bash demo/start.sh
 ```
 
-### (3) Launch retrieval server
+Server lắng nghe tại `http://127.0.0.1:8081` (chỉ bind loopback để bảo mật).
 
-```shell
-cd scripts/launch_retriever_server
-bash launch_qwen3-embedding-0.6b.sh
-# bash launch_{RETRIEVAL_MODEL_NAME}.sh
-# change the `RETRIEVAL_MODEL_NAME` to run with other retrieval models
+### 4.2. Kiểm tra & Warmup trước giờ thuyết trình
+
+Mở một terminal khác trên máy GPU và chạy:
+
+```bash
+# Kiểm tra nhanh cả 2 pipeline (Search-R1 & LatentRAG) với cùng 1 câu multi-hop
+python3 demo/check.py
+
+# Warmup model + đọc trước 1 byte/page để nạp OS page cache cho toàn bộ 211 shards
+bash demo/warmup.sh
 ```
 
-### (4) Construct training trajectories
+> **Mẹo:** Chạy `bash demo/warmup.sh` một lần trước khi lên thuyết trình để tránh độ trễ disk page-fault ở câu hỏi đầu tiên.
 
-Search-R1 (7B):
-```shell
-cd scripts/preprocessing/gen_reasoning_steps
-bash gen_searchr1_steps_qwen2.5-7b-em-ppo_qwen3-embedding-0.6b.sh
-# bash gen_searchr1_steps_qwen2.5-7b-em-ppo_{RETRIEVAL_MODEL_NAME}.sh
-# change the `RETRIEVAL_MODEL_NAME` to run with other retrieval models
+### 4.3. Mở giao diện Demo trên laptop thuyết trình (SSH Tunnel)
+
+Trên máy tính cá nhân của bạn, mở SSH tunnel tới máy GPU:
+
+```bash
+ssh -N -L 8081:127.0.0.1:8081 -p <SSH_PORT> root@<HOST>
 ```
 
-AutoRefine (7B)
-```shell
-cd scripts/preprocessing/gen_reasoning_steps
-bash gen_autorefine_steps_qwen2.5-7b_qwen3-embedding-0.6b.sh
-# e.g., bash gen_autorefine_steps_qwen2.5-7b_{RETRIEVAL_MODEL_NAME}.sh
-# change the `RETRIEVAL_MODEL_NAME` to run with other retrieval models
+Sau đó mở trình duyệt và truy cập: **`http://127.0.0.1:8081`** (chọn chế độ `CoT RAG` = Search-R1, `LatentRAG`, hoặc `Compare` để so sánh trực tiếp).
+
+### 4.4. Tùy chỉnh Retrieval (IVF vs. Exact Search)
+
+- Mặc định: `IVF_PROBES=128` (FAISS chọn 128/16.384 cluster gần nhất, sau đó `demo/scan.so` tính FP32 cosine chính xác trên các vector ứng viên).
+- Muốn chạy **exact search toàn bộ 21M vector** (không xấp xỉ IVF):
+  ```bash
+  IVF_PROBES=0 bash demo/start.sh
+  ```
+- Muốn benchmark riêng tốc độ/recall của IVF so với exact search:
+  ```bash
+  source demo/env.sh && python -m demo.bench_ivf
+  ```
+- Chế độ **Simulation tĩnh** (không cần GPU, chỉ dùng khi không có máy GPU):
+  ```bash
+  python3 -m http.server 8765 --directory visualizer
+  ```
+
+---
+
+## 5. Chạy Experiment của Paper trên Dataset thật (Search-R1 vs. LatentRAG)
+
+Script [`demo/eval_benchmark.py`](demo/eval_benchmark.py) dùng đúng 2 model (`Search-R1-7B` và `LatentRAG-7B`) cùng kho **Wikipedia 2018** của demo để chạy đánh giá định lượng trên các bộ dữ liệu thật từ **FlashRAG** (7 benchmarks dùng trong paper):
+
+| Dataset | Loại | Split | Số câu gốc | Gợi ý chạy |
+| :--- | :--- | :--- | ---: | :--- |
+| `bamboogle` | Multi-hop QA | `test` | 125 | **Khuyên dùng** — chạy full 125 câu rất nhanh |
+| `hotpotqa` | Multi-hop QA | `dev` | 7.405 | `--limit 100` hoặc `200` |
+| `2wikimultihopqa` | Multi-hop QA | `dev` | 12.576 | `--limit 100` |
+| `musique` | Multi-hop QA | `dev` | 2.417 | `--limit 100` |
+| `nq` | Single-hop QA | `test` | 3.610 | `--limit 100` |
+| `triviaqa` | Single-hop QA | `test` | 11.313 | `--limit 100` |
+| `popqa` | Single-hop QA | `test` | 14.267 | `--limit 100` |
+
+### Bước 1: Tải trước dataset thật (tùy chọn — script cũng tự tải nếu chưa có)
+
+```bash
+source demo/env.sh
+python demo/eval_benchmark.py --dataset bamboogle --download-only
+python demo/eval_benchmark.py --dataset hotpotqa --download-only
 ```
 
-The constructed training trajectories will be stored in `data/reasoning_steps`. If the retrieval server in step (3) is running on a different machine, please update `retriever.base_url` in the script accordingly.
+Dataset được lưu tại `data/qa_data/<dataset>/<split>.jsonl`.
 
-**The scripts are configured by default to run on two 94 GB GPUs.** If you use a different GPU configuration and encounter CUDA OOM errors, add a custom vLLM configuration under `config/gpu_env` and update `GPU_ENV_CONFIG` in the corresponding scripts.
+### Bước 2: Chạy đo Accuracy & Latency
 
-For quick reproduction, we provide the constructed trajectories generated by Search-R1 (7B) and AutoRefine (7B) on [Hugging Face](https://huggingface.co/collections/zhengyijia142/latentrag-training-trajectories). You can download training trajectories constructed with `Qwen3-Embedding-0.6B` using the following command:
+> **Lưu ý:** Nếu `demo/start.sh` đang chạy trên GPU 24 GiB, hãy **dừng server demo trước** (`Ctrl+C`) để tránh hết VRAM khi chạy benchmark.
 
-```shell
-huggingface-cli download zhengyijia142/SearchR1_AutoRefine_reasoning_steps_qwen3-embedding-0.6b \
-    --repo-type dataset \
-    --local-dir data/reasoning_steps
+```bash
+source demo/env.sh
+
+# 1. Chạy FULL Bamboogle (125 câu Multi-hop thật) với IVF nhanh (probes=128)
+python demo/eval_benchmark.py --dataset bamboogle --limit 0 --probes 128
+
+# 2. Chạy mẫu 100 câu HotpotQA (Multi-hop)
+python demo/eval_benchmark.py --dataset hotpotqa --limit 100 --seed 42 --probes 128
+
+# 3. Chạy với Exact Retrieval toàn bộ 21M docs (giống thiết lập paper, chậm hơn ở bước retrieval)
+python demo/eval_benchmark.py --dataset bamboogle --limit 50 --probes 0
 ```
 
-### (5) Train LatentRAG
+### Các metric được đo & Xuất kết quả
 
-The training code has been tested on two H100 GPUs, each with 94 GB of memory. For other hardware configurations, please modify `GPU_ENV_CONFIG` in the training script and add the corresponding configuration file under `config/gpu_env/latentrag_qwen2.5-7b-base_qwen3-embedding-0.6b` to ensure proper adaptation to GPU memory constraints.
+Sau khi chạy xong, script in bảng Markdown trực tiếp lên terminal và lưu toàn bộ log từng câu hỏi + thống kê vào `results/eval_<dataset>_<tag>_p<probes>.json`:
 
-LatentRAG (based on Search-R1 trajectories)
-```shell
-cd scripts/training
-bash train_latentrag_qwen2.5-7b-base_qwen3-embedding-0.6b_search-r1_qwen2.5-7b.sh
-# bash train_latentrag_qwen2.5-7b-base_{RETRIEVAL_MODEL_NAME}_search-r1_qwen2.5-7b.sh
-# change the `RETRIEVAL_MODEL_NAME` to run with other retrieval models
+- **EM (%):** Exact Match chuẩn MRQA (`src/utils.py::calculate_em_score`).
+- **F1 (%):** Token-level F1 (`src/utils.py::calculate_f1_score`).
+- **Ret.Succ (%):** Retrieval Success — tỷ lệ câu có đoạn văn truy xuất chứa đáp án chuẩn (`src/utils.py::calculate_search_success_score`).
+- **Avg / P50 / P95 Latency (ms):** Độ trễ đầu-cuối mỗi câu hỏi (tách riêng **Retrieval ms** và **Generation ms**, đã loại trừ thời gian load model và có 1 câu warmup trước mỗi model).
+- **Turns & Speedup:** Số lượt retrieve trung bình và hệ số tăng tốc của LatentRAG so với Search-R1.
+
+### Số liệu tham chiếu từ Paper (Qwen2.5-7B + Qwen3-Embedding-0.6B, 1× H100)
+
+| Benchmark | Search-R1 EM (%) | Search-R1 Lat. (ms) | LatentRAG$^\diamond$ EM (%) | LatentRAG$^\diamond$ Lat. (ms) | Giảm Latency |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| **Bamboogle** | 38,40 | 4.904 | **40,00** | **623** | −87,3% |
+| **HotpotQA** | 43,05 | 6.589 | **46,73** | **626** | −90,5% |
+| **2Wiki** | 43,27 | 6.925 | **44,89** | **704** | −89,8% |
+| **MuSiQue** | 19,61 | 6.846 | **19,82** | **730** | −89,3% |
+| **Average (7 bộ)** | 42,47 | 5.372 | **43,46** | **593** | **−89,0%** |
+
+> *Ghi chú:* Trên GPU 24 GiB + CPU FP32 rerank (`demo/index.py`), thời gian tuyệt đối (ms) sẽ khác với H100 94 GB trong paper, nhưng **tỷ lệ giảm latency (~80–90%)** và **mức EM tương đương giữa LatentRAG và Search-R1** sẽ tái hiện rất rõ.
+
+---
+
+## 6. Slide thuyết trình & Kịch bản
+
+Toàn bộ source LaTeX Beamer (20 slides) và file PDF đã biên dịch nằm trong thư mục [`latentrag-slides/`](latentrag-slides/):
+
+- **Slide PDF:** [`latentrag-slides/LatentRAG_Seminar.pdf`](latentrag-slides/LatentRAG_Seminar.pdf)
+- **Kịch bản nói PDF:** [`latentrag-slides/LatentRAG_KichBan.pdf`](latentrag-slides/LatentRAG_KichBan.pdf)
+- **Gói nén cho Overleaf (chọn compiler `XeLaTeX`):** [`latentrag-slides/LatentRAG_Seminar_LaTeX.zip`](latentrag-slides/LatentRAG_Seminar_LaTeX.zip)
+
+Nếu cần biên dịch lại trên máy local (yêu cầu `xelatex`):
+
+```bash
+cd latentrag-slides
+# Biên dịch slide (chạy 2 lần để khớp tọa độ TikZ overlay)
+xelatex -jobname=LatentRAG_Seminar main.tex
+xelatex -jobname=LatentRAG_Seminar main.tex
+
+# Biên dịch file kịch bản nói (speaker notes)
+xelatex -jobname=LatentRAG_KichBan "\def\NOTESONLY{1}\input{main}"
+xelatex -jobname=LatentRAG_KichBan "\def\NOTESONLY{1}\input{main}"
 ```
 
-LatentRAG (based on AutoRefine trajectories)
-```shell
-cd scripts/training
-bash train_latentrag_qwen2.5-7b-base_qwen3-embedding-0.6b_autorefine_qwen2.5-7b-base.sh
-# bash train_latentrag_qwen2.5-7b-base_{RETRIEVAL_MODEL_NAME}_autorefine_qwen2.5-7b-base.sh
-# change the `RETRIEVAL_MODEL_NAME` to run with other retrieval models
-```
+---
 
-The trained model weights will be stored in `trainer_output`.
+## Trích dẫn
 
-### (6) Evaluate LatentRAG
-
-### Evaluation using your saved model weights
-
-Please set `LORA_PATH` in the corresponding evaluation script to the path of the model weights directory saved in the previous step.
-
-LatentRAG (based on Search-R1 trajectories)
-```shell
-cd scripts/evaluation_based_on_reasoning_steps
-bash eval_latentrag_qwen2.5-7b-base_qwen3-embedding-0.6b_search-r1_qwen2.5-7b.sh
-# bash eval_latentrag_qwen2.5-7b-base_{RETRIEVAL_MODEL_NAME}_search-r1_qwen2.5-7b.sh
-# change the `RETRIEVAL_MODEL_NAME` to run with other retrieval models
-```
-
-LatentRAG (based on AutoRefine trajectories)
-```shell
-cd scripts/evaluation_based_on_reasoning_steps
-bash eval_latentrag_qwen2.5-7b-base_qwen3-embedding-0.6b_autorefine_qwen2.5-7b-base.sh
-# bash eval_latentrag_qwen2.5-7b-base_{RETRIEVAL_MODEL_NAME}_autorefine_qwen2.5-7b-base.sh
-# change the `RETRIEVAL_MODEL_NAME` to run with other retrieval models
-```
-
-### Evaluation with our Hugging Face checkpoints
-
-For quick reproduction, we provide our model checkpoints on [Hugging Face](https://huggingface.co/collections/zhengyijia142/latentrag-models). You can download using the following command:
-
-```shell
-# LatentRAG (based on Search-R1 trajectories)
-huggingface-cli download zhengyijia142/LatentRAG_Qwen2.5-7B_qwen3-embedding-0.6b_Search-R1_Qwen2.5-7B \
-    --local-dir trainer_output/LatentRAG_Qwen2.5-7B_qwen3-embedding-0.6b_Search-R1_Qwen2.5-7B
-```
-
-Then in the evaluation script, set `LORA_PATH` to `trainer_output/LatentRAG_Qwen2.5-7B_qwen3-embedding-0.6b_Search-R1_Qwen2.5-7B` and run the evaluation script: 
-
-```shell
-cd scripts/evaluation_based_on_reasoning_steps
-bash eval_latentrag_qwen2.5-7b-base_qwen3-embedding-0.6b_search-r1_qwen2.5-7b.sh
-```
-
-## Acknowledgements
-
-This work uses datasets from [FlashRAG](https://github.com/RUC-NLPIR/FlashRAG), [InfoSeek](https://huggingface.co/datasets/Lk123/InfoSeek), and [BrowseComp-Plus](https://github.com/texttron/BrowseComp-Plus). We use [Search-R1](https://github.com/PeterGriffinJin/Search-R1), [AutoRefine](https://github.com/syr-cn/AutoRefine), and [AgentCPM](https://github.com/OpenBMB/AgentCPM) to construct trajectories for supervised fine-tuning. The codebase also contains implementations of several baseline methods, including [IRCoT](https://github.com/StonyBrookNLP/ircot), [Iter-RetGen](https://arxiv.org/abs/2305.15294), [Search-o1](https://github.com/RUC-NLPIR/Search-o1), [R1-Searcher](https://github.com/RUCAIBox/R1-Searcher), [ZeroSearch](https://github.com/Alibaba-nlp/ZeroSearch), and [DeepRAG](https://github.com/gxy-gxy/DeepRAG). We thank the authors and contributors of these datasets and methods. 
-
-## Citation
-
-```
+```bibtex
 @inproceedings{zheng2026latentrag,
   title={LatentRAG: Latent Reasoning and Retrieval for Efficient Agentic RAG},
   author={Yijia Zheng and Marcel Worring},
@@ -201,8 +241,3 @@ This work uses datasets from [FlashRAG](https://github.com/RUC-NLPIR/FlashRAG), 
   year={2026}
 }
 ```
-
-## License
-
-This repository, as well as the finetuned model weights on [Hugging Face](https://huggingface.co/collections/zhengyijia142/latentrag-models), are released under the [MIT License](LICENSE).
-

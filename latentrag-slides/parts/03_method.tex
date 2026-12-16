@@ -1,0 +1,218 @@
+%=======================================================================
+%  PHẦN 3 — Cơ chế của LatentRAG
+%=======================================================================
+\section{Cơ chế LatentRAG}
+
+\SectionSlide{3. Cơ chế của LatentRAG}{Latent Reasoning \& Latent Retrieval}{%
+3.1 Tổng quan LatentRAG Pipeline \& Framework (Paper Fig. 2)\\[2pt]
+3.2 Single-Pass Latent Tokens \& Action Control\\[2pt]
+3.3 Latent Retrieval qua Projector (\texttt{SelfAttnAdapter})\\[2pt]
+3.4 End-to-End Training (KL) \& Parallel Latent Decoding}
+
+%--------------------------------------------------------------- Slide 11 (Full-slide Paper Fig. 2)
+\begin{frame}{3.1 Tổng quan: LatentRAG Pipeline \& Framework}
+\vspace{0.02cm}
+\begin{center}
+  \PaperBox[width=0.97\linewidth,height=6.28cm]{framework.png}
+\end{center}
+\PaperSrc{5}{Figure 2 -- Explicit vs. LatentRAG Pipeline \& 3 Core Modules}
+\note{Đây là Hình 2 gốc từ bài báo ở kích thước đầy đủ. Hàng (a) là Explicit Agentic RAG truyền thống sinh text dài cho từng Thought và Subquery. Hàng (b) là LatentRAG: giữ nguyên text cho Question, Docs trả về và Final Answer, nhưng thay toàn bộ intermediate Thought và Subquery bằng latent tokens (màu xanh lá và xanh dương). Hàng (c) chia framework thành ba thành phần chính: Generation, Retrieval và Latent Decoding.}
+\end{frame}
+
+%--------------------------------------------------------------- Slide 12
+\begin{frame}{3.2 Single-Pass Latent Tokens \& Action Control}
+\vspace{0.02cm}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \useasboundingbox (0,0) rectangle (13.8,3.62);
+
+  % Top strip: Explicit decoding
+  \draw[WarmRed!45, fill=WarmSoft!55, rounded corners=5pt, line width=0.7pt] (0.05,2.68) rectangle (13.75,3.60);
+  \node[anchor=west, font=\HeavyFont\fontsize{7.6}{9}\selectfont, text=WarmRed] at (0.22,3.38)
+    {Explicit (Search-R1): autoregressive token-by-token};
+  \node[anchor=east, font=\HeavyFont\fontsize{7.5}{9}\selectfont, text=WarmRed] at (13.55,3.38)
+    {$169{,}4$ forward passes / query};
+  \foreach \i/\t in {0/$w_1$,1/$w_2$,2/$w_3$,3/$\cdots$,4/$w_{122}$,5/$s_1$,6/$\cdots$,7/$s_{38}$} {
+    \node[draw=WarmRed!55, fill=white, rounded corners=3pt, minimum width=1.08cm, minimum height=0.40cm,
+          font=\scriptsize, text=Ink] (tk\i) at (0.95+1.70*\i,2.95) {\t};
+  }
+  \foreach \i in {0,...,6} {
+    \pgfmathtruncatemacro{\j}{\i+1}
+    \draw[warmarrow, line width=0.75pt] (tk\i.east) -- (tk\j.west);
+  }
+
+  % Bottom strip: LatentRAG single-pass blocks
+  \draw[Accent!45, fill=Panel, rounded corners=5pt, line width=0.8pt] (0.05,0.02) rectangle (13.75,2.50);
+  \node[anchor=west, font=\HeavyFont\fontsize{7.5}{9}\selectfont, text=Navy] at (0.22,2.27)
+    {LatentRAG: special tokens song song (1 prefill pass)};
+  \node[anchor=east, font=\HeavyFont\fontsize{7.4}{9}\selectfont, text=PaperGreen] at (13.55,2.27)
+    {Chỉ $11{,}7$ forward passes (giảm $14{,}5\times$)};
+
+  \node[flowbox, text width=1.65cm, minimum height=0.92cm, font=\fontsize{7.0}{8.5}\selectfont] (c) at (1.10,1.08)
+    {{\HeavyFont\color{Navy}Context}\\$(q, I_t^\ell)$};
+
+  \draw[PaperGreen, fill=GreenSoft, rounded corners=4pt, line width=0.8pt] (2.30,0.52) rectangle (5.38,1.64);
+  \node[font=\HeavyFont\fontsize{7.0}{8.4}\selectfont, text=PaperGreen] at (3.84,1.44) {Latent thought ($m=4$)};
+  \foreach \k in {0,...,3} {
+    \fill[PaperGreen!85, rounded corners=2pt] (2.58+0.66*\k,0.88) rectangle ++(0.48,0.36);
+  }
+  \node[font=\fontsize{6.0}{7.4}\selectfont, text=Ink] at (3.84,0.68) {\texttt{<think\_1..4>} $\to H_t^\tau$ (1 pass)};
+
+  \node[accentbox, text width=1.82cm, minimum height=0.92cm, font=\fontsize{6.9}{8.4}\selectfont] (a) at (6.84,1.08)
+    {{\HeavyFont\color{Accent}Action $\alpha_t$}\\Decode từ\\last $H_t^\tau$};
+
+  \draw[Accent, fill=AccentSoft, rounded corners=4pt, line width=0.8pt] (9.02,1.16) rectangle (13.56,2.04);
+  \node[font=\HeavyFont\fontsize{6.5}{7.8}\selectfont, text=Accent] at (11.29,1.86) {Nếu \texttt{<query>}: latent subquery ($n=16$)};
+  \foreach \k in {0,...,15} {
+    \fill[Accent!85, rounded corners=1pt] (9.24+0.258*\k,1.46) rectangle ++(0.18,0.26);
+  }
+  \node[font=\fontsize{5.9}{7.2}\selectfont, text=Ink] at (11.29,1.29) {\texttt{<query\_1..16>} $\to H_t^s$ (1 pass) $\to$ Retrieve};
+
+  \node[greenbox, text width=4.26cm, minimum height=0.72cm, font=\fontsize{6.8}{8.3}\selectfont] (ans) at (11.29,0.48)
+    {{\HeavyFont\color{PaperGreen}Nếu \texttt{<answer>}:} sinh final answer $a$\\{\fontsize{6.3}{7.6}\selectfont (avg chỉ $5{,}8$ output tokens)}};
+
+  \draw[flowarrow] (c.east) -- (2.30,1.08);
+  \draw[flowarrow] (5.38,1.08) -- (a.west);
+  \draw[flowarrow] (a.east) -- (9.02,1.60);
+  \draw[greenarrow] (a.east) -- (ans.west);
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.04cm}
+\begin{columns}[c,onlytextwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{itemize}\setlength{\itemsep}{0.14em}\fontsize{7.3}{9.2}\selectfont
+      \item \textbf{Latent computation slots:} Special tokens có ID cố định, xử lý song song trong \textbf{1 prefill pass} với causal mask để lấy last-layer hidden states $H_t^\tau, H_t^s$.
+      \item \textbf{Chọn $m=4, n=16$:} EM đạt đỉnh ở $(4,16)$; tăng thêm gây dư thừa và giảm nhẹ hiệu năng (Fig. 6).
+    \end{itemize}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \centering
+    \PaperBox[width=0.95\linewidth,height=2.05cm]{fig6_tokens.png}
+  \end{column}
+\end{columns}
+
+\PaperSrc{24}{Sec. 4.1, Table 13 \& Appendix E.8 Fig. 6}
+\note{Thay vì sinh 122 thought tokens và 38 subquery tokens tuần tự như Search-R1, LatentRAG append $m=4$ special thought tokens và chạy 1 prefill pass duy nhất để lấy $H_t^\tau$. Từ vị trí cuối, model dự đoán action token $\alpha_t$: nếu \texttt{<query>} thì chạy thêm 1 pass với $n=16$ subquery tokens ra $H_t^s$; nếu \texttt{<answer>} thì decode đáp án cuối (trung bình chỉ 5,8 tokens). Hình 6 bên phải cho thấy EM đạt đỉnh chính xác tại $m=4, n=16$.}
+\end{frame}
+
+%--------------------------------------------------------------- Slide 13
+\begin{frame}{3.3 Latent Retrieval qua Projector (\texttt{SelfAttnAdapter})}
+\vspace{0.02cm}
+{\fontsize{7.6}{9.4}\selectfont\color{Ink}\textbf{Qwen2.5-7B} ($d_{\mathrm{LLM}}=3584$) khác chiều input \textbf{Qwen3-Emb-0.6B} ($d_{\mathrm{ret}}=1024$) $\to$ cầu nối bằng $\mathrm{Proj}_{\mathrm{ret}}$:}
+
+\vspace{0.08cm}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \useasboundingbox (0,0) rectangle (13.8,2.24);
+
+  \node[accentbox, text width=1.78cm, minimum height=1.14cm, font=\fontsize{7.0}{8.5}\selectfont] (hs) at (0.96,0.92)
+    {{\HeavyFont\color{Accent}Hidden states}\\$H_t^s$\\$16 \times 3584$};
+
+  \draw[Accent, dashed, fill=AccentSoft!45, rounded corners=6pt, line width=0.9pt] (2.30,0.14) rectangle (7.48,1.74);
+  \node[font=\HeavyFont\fontsize{7.3}{8.8}\selectfont, text=Accent] at (4.89,1.98)
+    {Retrieval Projector $\mathrm{Proj}_{\mathrm{ret}}$ (\texttt{SelfAttnAdapter})};
+
+  \node[flowbox, draw=Accent!70, text width=2.00cm, minimum height=1.10cm, font=\fontsize{6.8}{8.4}\selectfont] (mha) at (3.55,0.94)
+    {{\HeavyFont\color{Navy}Self-Attention}\\LN + 4-head MHA\\+ Residual};
+  \node[flowbox, draw=Accent!70, text width=2.00cm, minimum height=1.10cm, font=\fontsize{6.8}{8.4}\selectfont] (ffn) at (6.22,0.94)
+    {{\HeavyFont\color{Navy}Position-wise FFN}\\LN + GELU\\$3584\!\to\!7168\!\to\!1024$};
+
+  \node[greenbox, text width=2.02cm, minimum height=1.14cm, font=\fontsize{6.8}{8.4}\selectfont] (enc) at (9.74,0.92)
+    {{\HeavyFont\color{PaperGreen}Query Encoder}\\Qwen3-Emb-0.6B\\+ LoRA ($r=16$)};
+
+  \node[flowbox, draw=Navy, fill=Panel, text width=2.10cm, minimum height=1.14cm, font=\fontsize{6.8}{8.4}\selectfont] (top) at (12.64,0.92)
+    {{\HeavyFont\color{Navy}Cosine $\to$ Top-$k$}\\$v_{s_t^\ell}\!\in\!\mathbb{R}^{1024}$ vs.\\Frozen Doc Emb.};
+
+  \draw[flowarrow] (hs.east) -- (mha.west);
+  \draw[flowarrow] (mha.east) -- (ffn.west);
+  \draw[flowarrow] (ffn.east) -- node[above=2pt, font=\MediumFont\fontsize{6.3}{7.5}\selectfont, text=Muted]{$16{\times}1024$} (enc.west);
+  \draw[greenarrow] (enc.east) -- node[above=2pt, font=\MediumFont\fontsize{6.5}{7.6}\selectfont, text=PaperGreen]{$v_{s_t^\ell}$} (top.west);
+\end{tikzpicture}
+\end{center}
+
+\vspace{-0.04cm}
+{\footnotesize
+\[
+  X = H_t^s + \mathrm{MHA}(\mathrm{LN}(H_t^s)), \quad
+  \mathrm{Proj}_{\mathrm{ret}}(H_t^s) = \mathrm{FFN}(\mathrm{LN}(X)), \quad
+  v_{s_t^\ell} = f_{\mathrm{ret}}\!\left(\mathrm{Proj}_{\mathrm{ret}}(H_t^s);\,\theta_{\mathrm{ret}}\right)
+\]}
+
+\vspace{0.04cm}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.485\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.34em,rounded=true]{block body}
+      {\HeavyFont\fontsize{7.7}{9.4}\selectfont\color{Navy}Bidirectional Self-Attention}\par\vspace{0.08em}
+      {\fontsize{7.1}{9.0}\selectfont 16 latent subquery tokens trao đổi thông tin hai chiều trước khi FFN chiếu xuống chiều $1024$ để query encoder gom thành \textbf{1 query vector}.}
+    \end{beamercolorbox}
+  \end{column}
+  \begin{column}{0.485\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.34em,rounded=true]{block body}
+      {\HeavyFont\fontsize{7.7}{9.4}\selectfont\color{Navy}Không cần re-index corpus}\par\vspace{0.08em}
+      {\fontsize{7.1}{9.0}\selectfont Chỉ finetune query encoder ($\theta_{\mathrm{ret}}$ dùng LoRA) và projector; toàn bộ document embeddings của Wikipedia 2018 được \textbf{freeze}.}
+    \end{beamercolorbox}
+  \end{column}
+\end{columns}
+
+\PaperSrc{6}{Sec. 4.2, Eq. (5) \& \texttt{SelfAttnAdapter}}
+\note{16 hidden states kích thước 3584 từ Qwen2.5-7B đi qua SelfAttnAdapter (bidirectional 4-head MHA + residual + GELU FFN) để chiếu sang 1024 chiều rồi đi thẳng vào Qwen3-Embedding-0.6B xuất ra một query vector duy nhất. Điểm rất thực dụng là toàn bộ document index được freeze nên không cần re-index Wikipedia khi train.}
+\end{frame}
+
+%--------------------------------------------------------------- Slide 14
+\begin{frame}{3.4 End-to-End Training \& Parallel Latent Decoding}
+\vspace{0.01cm}
+{\fontsize{7.4}{9.2}\selectfont\color{Muted}Training trajectories lấy từ \textbf{Search-R1} hoặc \textbf{AutoRefine} (NQ + HotpotQA), thay text thought/subquery bằng special tokens.}
+
+\vspace{0.06cm}
+\begin{center}
+\begin{tikzpicture}
+  \node[fill=Navy, text=white, rounded corners=5pt, inner xsep=0.45cm, inner ysep=0.09cm,
+        font=\MediumFont\fontsize{9.6}{11.2}\selectfont]
+    {$\displaystyle \mathcal{L} \;=\; \mathcal{L}_{\mathrm{gen}} \;+\; \lambda_{\mathrm{ret}}\,\mathcal{L}_{\mathrm{ret}} \;+\; \mathcal{L}_{\mathrm{dec}}$};
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.06cm}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.315\textwidth}
+    \begin{tikzpicture}
+      \node[softpanel, fill=Panel, draw=Rule, text width=\linewidth-0.36cm,
+            inner xsep=0.18cm, inner ysep=0.12cm, minimum height=3.25cm, align=left] {%
+        {\HeavyFont\fontsize{8.0}{9.6}\selectfont\color{Navy}1. Generation Loss}\\[-0.04em]
+        {\MediumFont\fontsize{7.0}{8.6}\selectfont\color{Accent}$\mathcal{L}_{\mathrm{gen}}$ (Cross-Entropy)}\\[0.18em]
+        {\fontsize{6.9}{8.7}\selectfont
+        $\bullet$ Dự đoán đúng action token $\alpha_t \in \{\texttt{<query>}, \texttt{<answer>}\}$ sau $H_t^\tau$.\\[0.18em]
+        $\bullet$ Generate final answer $a$ khớp target.\\[0.18em]
+        $\bullet$ Finetune LLM bằng \textbf{LoRA ($r=16$)}.}};
+    \end{tikzpicture}
+  \end{column}
+  \begin{column}{0.345\textwidth}
+    \begin{tikzpicture}
+      \node[softpanel, fill=AccentSoft!65, draw=Accent!55, text width=\linewidth-0.36cm,
+            inner xsep=0.18cm, inner ysep=0.12cm, minimum height=3.25cm, align=left] {%
+        {\HeavyFont\fontsize{8.0}{9.6}\selectfont\color{Accent}2. Latent Alignment Loss}\\[-0.04em]
+        {\MediumFont\fontsize{7.0}{8.6}\selectfont\color{Navy}$\mathcal{L}_{\mathrm{ret}} = D_{\mathrm{KL}}(p \| q),\;\beta=0{,}03$}\\[0.18em]
+        {\fontsize{6.9}{8.7}\selectfont
+        $\bullet$ Frozen reference encoder tạo target distribution $p_i$ từ text $s_t$; latent query tạo $q_i$ trên in-batch candidate docs.\\[0.18em]
+        $\bullet$ \textbf{End-to-end differentiable:} gradient chảy qua $f_{\mathrm{ret}}\!\to\!\mathrm{Proj}_{\mathrm{ret}}\!\to\!\text{LLM}$ không qua top-$k$.\\[0.18em]
+        $\bullet$ Chịu nhiễu pseudo-labels tốt hơn InfoNCE.}};
+    \end{tikzpicture}
+  \end{column}
+  \begin{column}{0.315\textwidth}
+    \begin{tikzpicture}
+      \node[softpanel, fill=Panel, draw=Rule, text width=\linewidth-0.36cm,
+            inner xsep=0.18cm, inner ysep=0.12cm, minimum height=3.25cm, align=left] {%
+        {\HeavyFont\fontsize{8.0}{9.6}\selectfont\color{Navy}3. Parallel Latent Decoding}\\[-0.04em]
+        {\MediumFont\fontsize{7.0}{8.6}\selectfont\color{PaperGreen}$\mathcal{L}_{\mathrm{dec}} = \mathcal{L}_{\mathrm{dec}}^\tau + \mathcal{L}_{\mathrm{dec}}^s$}\\[0.18em]
+        {\fontsize{6.9}{8.7}\selectfont
+        $\bullet$ $\mathrm{Proj}_\tau, \mathrm{Proj}_s$ đưa $H_t^\tau, H_t^s$ lại LLM để reconstruct text $\tau_t, s_t$.\\[0.18em]
+        $\bullet$ \textbf{Training:} regularize latent space giàu ngữ nghĩa.\\[0.18em]
+        $\bullet$ \textbf{Inference:} optional -- tắt để max speed, hoặc bật \textbf{parallel} khi cần transparency.}};
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+
+\PaperSrc{6}{Sec. 4.2--4.4, Eq. (6)--(11). AdamW, 5 epochs, $\lambda_{\mathrm{ret}}=1$}
+\note{Joint objective gồm 3 thành phần. $\mathcal{L}_{\mathrm{gen}}$ học chọn action và sinh đáp án cuối. $\mathcal{L}_{\mathrm{ret}}$ dùng KL divergence khớp ranking distribution của latent query với frozen reference encoder, vừa giữ prior của pretrained retriever tốt hơn InfoNCE dưới dữ liệu ít và nhiễu, vừa mở đường cho gradient truyền xuyên từ retriever về LLM. $\mathcal{L}_{\mathrm{dec}}$ là Parallel Latent Decoding giúp regularize latent tokens lúc train và tùy chọn bật/tắt song song lúc inference khi cần transparency.}
+\end{frame}
