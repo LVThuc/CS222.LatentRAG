@@ -1,12 +1,4 @@
-# LatentRAG — Live Demo, Real-Dataset Benchmark & Slide Seminar (CS222)
-
-Repository gọn nhẹ phục vụ thuyết trình seminar **Agentic RAG & LatentRAG** dựa trên paper NeurIPS 2026:
-**[LatentRAG: Latent Reasoning and Retrieval for Efficient Agentic RAG](https://arxiv.org/abs/2605.06285)** (*Yijia Zheng & Marcel Worring, University of Amsterdam*).
-
-Repository đã được tinh gọn để chỉ giữ lại đúng các thành phần cần thiết cho:
-1. **Live Demo** so sánh trực tiếp **Search-R1 (7B)** vs. **LatentRAG (7B)** trên toàn bộ **Wikipedia 2018** (21M đoạn văn) chỉ với **1 GPU 24 GiB**.
-2. **Real-Dataset Experiment** đo **Exact Match (EM)**, **F1**, **Retrieval Success** và **Latency (Avg / P50 / P95)** của Search-R1 vs. LatentRAG trên các bộ benchmark thật trong paper (FlashRAG: Bamboogle, HotpotQA, 2WikiMultiHopQA, MuSiQue, NQ, TriviaQA, PopQA).
-3. **Slide thuyết trình & Kịch bản** (LaTeX Beamer, giao diện UIT, 20 slides).
+# LatentRAG — Live Demo & Real-Dataset Benchmark
 
 <p align="center">
   <img src="assets/framework.png" width="95%" alt="LatentRAG Framework" />
@@ -34,8 +26,7 @@ latentrag/
 │   └── eval_benchmark.py     # Chạy experiment đo EM / F1 / Retrieval Success / Latency trên dataset thật
 ├── visualizer/
 │   └── index.html            # Giao diện Web UI (live với server.py hoặc simulation độc lập)
-├── src/                      # Chỉ giữ đúng 6 module lõi từ repo gốc (LatentRAG, Encoder, EM/F1 utils)
-├── latentrag-slides/         # Slide Beamer hoàn chỉnh (20 slides) + PDF + file ZIP cho Overleaf
+├── src/                      # 6 module lõi từ repo gốc (LatentRAG, Encoder, EM/F1 utils)
 └── assets/                   # Hình gốc từ paper
 ```
 
@@ -205,29 +196,6 @@ Sau khi chạy xong, script in bảng Markdown trực tiếp lên terminal và l
 | **Average (7 bộ)** | 42,47 | 5.372 | **43,46** | **593** | **−89,0%** |
 
 > *Ghi chú:* Trên GPU 24 GiB + CPU FP32 rerank (`demo/index.py`), thời gian tuyệt đối (ms) sẽ khác với H100 94 GB trong paper, nhưng **tỷ lệ giảm latency (~80–90%)** và **mức EM tương đương giữa LatentRAG và Search-R1** sẽ tái hiện rất rõ.
-
----
-
-## 6. Slide thuyết trình & Kịch bản
-
-Toàn bộ source LaTeX Beamer (20 slides) và file PDF đã biên dịch nằm trong thư mục [`latentrag-slides/`](latentrag-slides/):
-
-- **Slide PDF:** [`latentrag-slides/LatentRAG_Seminar.pdf`](latentrag-slides/LatentRAG_Seminar.pdf)
-- **Kịch bản nói PDF:** [`latentrag-slides/LatentRAG_KichBan.pdf`](latentrag-slides/LatentRAG_KichBan.pdf)
-- **Gói nén cho Overleaf (chọn compiler `XeLaTeX`):** [`latentrag-slides/LatentRAG_Seminar_LaTeX.zip`](latentrag-slides/LatentRAG_Seminar_LaTeX.zip)
-
-Nếu cần biên dịch lại trên máy local (yêu cầu `xelatex`):
-
-```bash
-cd latentrag-slides
-# Biên dịch slide (chạy 2 lần để khớp tọa độ TikZ overlay)
-xelatex -jobname=LatentRAG_Seminar main.tex
-xelatex -jobname=LatentRAG_Seminar main.tex
-
-# Biên dịch file kịch bản nói (speaker notes)
-xelatex -jobname=LatentRAG_KichBan "\def\NOTESONLY{1}\input{main}"
-xelatex -jobname=LatentRAG_KichBan "\def\NOTESONLY{1}\input{main}"
-```
 
 ---
 
