@@ -2,7 +2,6 @@ import os
 import logging
 from transformers import AutoModel, AutoModelForCausalLM, AutoTokenizer, AutoConfig
 from peft import LoraConfig
-from vllm import LLM
 from requests.exceptions import RequestException
 from huggingface_hub.errors import HfHubHTTPError
 
@@ -84,6 +83,7 @@ class LLMSafeLoader:
 
     @classmethod
     def from_pretrained(cls, *args, **kwargs):
+        from vllm import LLM
         original_hf_offline = os.environ.get("HF_HUB_OFFLINE")
         
         try:

@@ -1,8 +1,16 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-live="no"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LatentRAG · Retrieval trace</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7f3;color:#19342e;font:16px/1.5 system-ui,sans-serif}main{max-width:790px;margin:auto;padding:32px 22px 60px}header,.row,nav,button,.brand{display:flex;align-items:center;gap:10px}header,.row{justify-content:space-between}.brand{font-size:21px;letter-spacing:-.9px;font-weight:700}small,time,.badge{font:13px monospace;color:#526860}.badge{background:#f9edd6;color:#835715;border-radius:30px;padding:7px 12px}h1{font:normal clamp(36px,6vw,52px) Georgia;letter-spacing:-2px;margin:42px 0 20px}section{background:white;border:1px solid #dbe1d9;border-radius:19px;padding:21px;box-shadow:0 4px 12px #23453906}button,textarea{font:inherit;cursor:pointer;color:inherit;border:none}nav{background:#eef1ed;border-radius:12px;padding:4px;gap:3px}button{justify-content:center;border-radius:9px;background:transparent;font-size:15px;font-weight:600;padding:11px 14px}nav button{flex:1;color:#60716a}button[aria-pressed=true]{background:white;color:#10664f;box-shadow:0 1px 5px #173e3220}textarea{resize:vertical;cursor:text;background:white;border:1px solid #dbe1d9;padding:13px;border-radius:10px;width:100%;min-width:0}section .row{margin-top:16px}#run{background:#10664f;color:white;white-space:nowrap;padding:14px 22px}#run:hover{background:#084937}h2{font-size:19px;letter-spacing:-.6px;margin:30px 0 18px}time{font-size:17px;color:#10664f}article{margin-left:10px;border-left:1px solid #bdd1c8;padding:0 0 22px 26px;position:relative;animation:enter .25s ease}article:before{content:'';position:absolute;left:-6px;top:6px;width:11px;height:11px;background:#158664;border-radius:50%;outline:4px solid #f6f7f3}article:last-child{border-color:transparent}article b{font-size:14px}p{margin:5px 0 0}aside{background:white;border:1px solid #dbe1d9;border-radius:12px;padding:12px 16px;margin-top:7px;font-size:15px}.answer aside{background:#daf1e5;color:#10583f;font:25px Georgia}#trace:empty:after{content:'Run a question to see each retrieval step.';display:block;text-align:center;padding:45px 10px;border:1px dashed #bdccc4;border-radius:15px;color:#60716a}footer{text-align:center;color:#60716a;font-size:13px;margin-top:18px}@keyframes enter{from{opacity:0;transform:translateY(5px)}}@media(max-width:620px){main{padding:20px 15px}section{padding:12px}section .row{display:grid;grid-template-columns:100%}button{padding:11px 4px;font-size:14px}h1{margin-top:28px}textarea{height:70px}article{padding-left:18px}}
+
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.heading{margin-bottom:18px}article{overflow-wrap:anywhere}
+details{font-size:14px;background:white;padding:10px 12px;border-radius:9px;margin-top:6px}
+summary{cursor:pointer;color:#116651;font-weight:600}
+.tokens p{white-space:pre-wrap}.latent-query:before{background:#236caf}
+button:disabled{cursor:wait;opacity:.75}
+@media(max-width:620px){.compare{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main>
 <header><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke-width="3"><path d="M2 22 17 30 32 22" stroke="#236caf"/><path d="M2 16 17 24 32 16" stroke="#20a989"/><path d="M3 10 17 3 31 10 17 17Z" stroke="#10664f"/></svg>LatentRAG</div><span class="badge">Simulation</span></header>
@@ -14,10 +22,17 @@
 <footer>Scripted examples · Timer measures playback only</footer>
 </main>
 <script>
+const get=s=>document.querySelector(s)
+const live=document.documentElement.dataset.live==='yes'
+if(live){
+ get('.badge').textContent='Live · Wiki18'
+ get('nav').insertAdjacentHTML('beforeend','<button aria-pressed="false">Compare</button>')
+ get('footer').textContent='Wikipedia 2018 · Runs sequentially · Model loading excluded'
+}
 const [initial,steps,answer]=['Which river flows through the capital of France?',[
 ['Identify the capital of France.','capital of France','France','Paris is the capital of France.'],
 ['Look for the river that crosses Paris.','river through Paris','Paris','The Seine flows through the heart of Paris.']],'The Seine']
-const get=s=>document.querySelector(s),question=get('textarea'),trace=get('#trace'),timer=get('time'),run=get('#run'),buttons=document.querySelectorAll('nav button')
+const question=get('textarea'),trace=get('#trace'),timer=get('time'),run=get('#run'),buttons=document.querySelectorAll('nav button')
 question.value=initial
 let mode=0,frame
 function reset(){
@@ -35,6 +50,7 @@ buttons.forEach((b,i)=>b.onclick=()=>{
 question.oninput=reset
 run.onclick=()=>{
  reset()
+ if(live)return infer()
  run.textContent='↻  Restart'
  if(question.value.trim()!==initial){
  trace.textContent=question.value.trim()?'Custom questions need the inference backend. This simulation only supports the opening question.':'Enter a question.'
@@ -68,5 +84,78 @@ run.onclick=()=>{
  else run.textContent='↻  Replay'
  }
  tick()
+}
+async function infer(){
+ if(!question.value.trim()){question.focus();return}
+ const modes=mode===2?['search','latent']:[mode?'latent':'search']
+ const panels={}
+ const names={search:'Search-R1',latent:'LatentRAG'}
+ trace.classList.toggle('compare',mode===2)
+ const controls=[...buttons,run,question]
+ controls.forEach(b=>b.disabled=true)
+ run.textContent='Running…'
+ timer.textContent='Loading'
+ for(const key of modes){
+  const pane=document.createElement('div')
+  pane.innerHTML='<div class="row heading"><strong>'+names[key]+'</strong><small>Queued</small></div>'
+  trace.append(pane)
+  panels[key]=pane
+ }
+ let active
+ function update(key,label,value,t){
+  const pane=panels[key],stamp=pane.querySelector('small')
+  const seconds=t.toFixed(2)+' s'
+  if(label==='Loading'){stamp.textContent=timer.textContent='Loading model…';return}
+  if(label==='Start'){
+   const start=performance.now()
+   active=setInterval(()=>timer.textContent=((performance.now()-start)/1000).toFixed(2)+' s',80)
+   return
+  }
+  stamp.textContent=seconds
+  if(label==='Answer'||label==='Error'){
+   clearInterval(active)
+   timer.textContent=seconds
+   stamp.textContent=label==='Error'?'Stopped':seconds
+  }
+  if(label==='Tokens'&&pane.lastChild.className==='tokens'){
+   pane.lastChild.querySelector('p').textContent=value
+   return
+  }
+  const item=document.createElement('article')
+  item.className=label.toLowerCase().replaceAll(' ','-')
+  const title=document.createElement('b')
+  title.textContent=(label==='Tokens'?'Model output':label)+' · '+seconds
+  item.append(title)
+  if(label==='Results'){
+   value.forEach((doc,i)=>{
+    const details=document.createElement('details'),summary=document.createElement('summary')
+    const [head,...lines]=doc.split('\n')
+    summary.textContent=head.replace(/^"|"$/g,'')
+    details.append(summary,document.createTextNode(lines.join(' ')))
+    details.open=i===0
+    item.append(details)
+   })
+  }else{
+   const body=document.createElement(label==='Answer'?'aside':'p')
+   body.textContent=value
+   item.append(body)
+  }
+  pane.append(item)
+ }
+ try{
+  const response=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:['search','latent','compare'][mode],question:question.value.trim()})})
+  if(!response.ok)throw Error(response.status===409?'GPU busy. Try again shortly.':'Check the question and connection.')
+  const reader=response.body.pipeThrough(new TextDecoderStream()).getReader()
+  let pending=''
+  while(true){
+   const {done,value}=await reader.read()
+   if(done)break
+   const lines=(pending+value).split('\n')
+   pending=lines.pop()
+   for(const line of lines) update(...JSON.parse(line))
+  }
+  if(mode===2)timer.textContent='See each run'
+ }catch(e){trace.append(document.createTextNode(e.message))}
+ finally{clearInterval(active);controls.forEach(b=>b.disabled=false);run.textContent='▶  Run'}
 }
 </script></html>

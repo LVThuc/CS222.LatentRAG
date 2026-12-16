@@ -1,0 +1,862 @@
+{
+ "wiki": {
+  "repo": "datasets/RUC-NLPIR/FlashRAG_datasets",
+  "revision": "bcafb8dd07d453be3cbeeeb3f78be1841bddf92c",
+  "files": {
+   "retrieval-corpus/wiki18_100w.zip": [
+    5130719280,
+    "e5b987a0ce4f6c5fff788162f50c70d41f10fb7762daba507a96a3ad7bb956db"
+   ]
+  }
+ },
+ "index": {
+  "repo": "datasets/zhengyijia142/wiki18_100w_qwen3-embedding-0.6b_fp16_shard",
+  "revision": "95d19f1b91daa2ca0dacd4cdc60d7d4e9018262e",
+  "files": {
+   "shard_index_0000.npy": [
+    204800128,
+    "d8bcdacf688485ca9fc445544413794fe0c67c5f8524047b71457c212ad435c5"
+   ],
+   "shard_index_0001.npy": [
+    204800128,
+    "3077c3e0432fc99d2d28c7008b4b83a211611a7b8cc8b0965a65378f987089f2"
+   ],
+   "shard_index_0002.npy": [
+    204800128,
+    "1fc943f12abfab338f955413cd130bbcdaa0c008ef778f3707b090d6691fd2de"
+   ],
+   "shard_index_0003.npy": [
+    204800128,
+    "64d44c36add37a3a4041f5854772075268f7c2ed14677b165bf0f3992cc13aff"
+   ],
+   "shard_index_0004.npy": [
+    204800128,
+    "22669291a5d79c53f87a3382fafb3fe55bcecf12708e14b157313d325395f5c9"
+   ],
+   "shard_index_0005.npy": [
+    204800128,
+    "afba88877026fb1af16e2d5a35e3f7b11e890213b1b3b5c07d59c6bc85aa2de0"
+   ],
+   "shard_index_0006.npy": [
+    204800128,
+    "d165b57366af393975447445afe7898b1d57a1638a5fdb85d36d3c01a7274ce8"
+   ],
+   "shard_index_0007.npy": [
+    204800128,
+    "db8d18677d2a578bed0b66cae9c75bbf1a110c1b188bfdb5b3ae6d6216a9a236"
+   ],
+   "shard_index_0008.npy": [
+    204800128,
+    "6cd1e5525d7f82ea57fcaa63b48132f6df167721c646f2d07f511f20aac3660a"
+   ],
+   "shard_index_0009.npy": [
+    204800128,
+    "3f3fad1965b0cdcf6c7909d6a74a198ddb80fe6a85ec4033f2d2b99bb890c845"
+   ],
+   "shard_index_0010.npy": [
+    204800128,
+    "20b773ecd5972ee2e12cdef7e7514728f7aa45861c5a04b3b3257d395da44169"
+   ],
+   "shard_index_0011.npy": [
+    204800128,
+    "f0c1e84ab8dc29edf2aae38024c57596ae39d64a639c526c0a00ddf0aba9ffab"
+   ],
+   "shard_index_0012.npy": [
+    204800128,
+    "c5f62bb91aa81a2595a0c43441a4db596f29a2ead840219a66275b18dde88079"
+   ],
+   "shard_index_0013.npy": [
+    204800128,
+    "c13f0b9d5fd0d3f25d57387bbb2b2b8e70da6d932cc919c22d661ee23aedef22"
+   ],
+   "shard_index_0014.npy": [
+    204800128,
+    "33db454935b4ca00c0df3c4b566fd7b9b3f1c6f5763807599ed64269bbcde89a"
+   ],
+   "shard_index_0015.npy": [
+    204800128,
+    "255d4cdb6044cb880a25b7e7634a1c29543b133df89a9514f29a661ceb8db2f4"
+   ],
+   "shard_index_0016.npy": [
+    204800128,
+    "a72ad42794416f502912cc5128d6e28648d086404520df89b87e7db1c1ba0555"
+   ],
+   "shard_index_0017.npy": [
+    204800128,
+    "8f1b6f76d93bfb2ffc859fae8e7626da5cadd05da4ebf19da20c02a1bd5c1acd"
+   ],
+   "shard_index_0018.npy": [
+    204800128,
+    "9dc83572bef5e1232d052170421651d6ebd52ed7d20324abcb4f9342875ae16c"
+   ],
+   "shard_index_0019.npy": [
+    204800128,
+    "97d5fa7235c9503baa9aab75ec73b4c05a1f19dcfd3769a927ab747d3ffdd4ce"
+   ],
+   "shard_index_0020.npy": [
+    204800128,
+    "73494518d041bd35d4d8b28bd62b722804c26f44d2595d7d37c3fb5fb63f5b7f"
+   ],
+   "shard_index_0021.npy": [
+    204800128,
+    "471673506599124713b7e4618acee352e1212b9148458cec2508f88192aebf82"
+   ],
+   "shard_index_0022.npy": [
+    204800128,
+    "740967a498bd0a95a42d1a269d2ee8bda1d70f53ec6a2235af12296fa439e23d"
+   ],
+   "shard_index_0023.npy": [
+    204800128,
+    "2e4eb1be22fd3db0dce447cea921a476b1b801683d2690a039875569bb90007f"
+   ],
+   "shard_index_0024.npy": [
+    204800128,
+    "bf45946463b4ea05bc006c446e25e8a91d58f40798786d2031dd631b850d62bd"
+   ],
+   "shard_index_0025.npy": [
+    204800128,
+    "25c1702eab3645cd808814b645c16fd5b24198563e0fd6a25550bdc784f6e76a"
+   ],
+   "shard_index_0026.npy": [
+    204800128,
+    "c28399dea5f872bd71c9eb32dd9428fbf5a042e5a92e8a1de781128dc345968b"
+   ],
+   "shard_index_0027.npy": [
+    204800128,
+    "33500a3a10ec3a61c5ee0c796f3d105cb0955c1d2170580e27040a9f0c1d760d"
+   ],
+   "shard_index_0028.npy": [
+    204800128,
+    "a659199b645af35d76f30388bd46111ed6bd999ec09516445ddb817ceec93e5d"
+   ],
+   "shard_index_0029.npy": [
+    204800128,
+    "9ea30b35721e9ec98ef0fb2494ba994655f72e3ff785183f541dfc88ef8d5ebe"
+   ],
+   "shard_index_0030.npy": [
+    204800128,
+    "ee610d71dcbb2dc0ebf7577178b34bd8775ed71f12ba9dffb35915b32391e1a2"
+   ],
+   "shard_index_0031.npy": [
+    204800128,
+    "83e5fac2f89f9d79efea29e9ee2c682503b0a43fcfa5b092429d199a527d7c67"
+   ],
+   "shard_index_0032.npy": [
+    204800128,
+    "e3a70e9567f9128e074b4a533de2c1ad51055878714e20ce9f644ace9aefbfe7"
+   ],
+   "shard_index_0033.npy": [
+    204800128,
+    "3941afc6f6f1278521309c005570253967a31b72793c622d31d3f7e85a4740f1"
+   ],
+   "shard_index_0034.npy": [
+    204800128,
+    "ff52492ea4ed0ce48d39815cc13826e91810709e134e1b16929f48a9babd1d1a"
+   ],
+   "shard_index_0035.npy": [
+    204800128,
+    "093acaf6a90954337fdb53243c7a61f228e209ab8297e87004872fb1ff0ddbec"
+   ],
+   "shard_index_0036.npy": [
+    204800128,
+    "cfe803e27b28fd8ac765961562b42b5b394b8517533e17c29f2ba612d6d659e8"
+   ],
+   "shard_index_0037.npy": [
+    204800128,
+    "aa996218deab8539bfa92a801f06790de79e18de52f9feccc235ab8ba665de34"
+   ],
+   "shard_index_0038.npy": [
+    204800128,
+    "41774da04304456d6768bdd08eacdf57784d254799203030f17a720debdf2616"
+   ],
+   "shard_index_0039.npy": [
+    204800128,
+    "2e67aecda156de1125f5b8967c79a6ba7c5dade8a712941591f91748e00da098"
+   ],
+   "shard_index_0040.npy": [
+    204800128,
+    "b52f41e1ea244cf19ceb7c890404453af163a42812c00b72fa9160e9f4cef9db"
+   ],
+   "shard_index_0041.npy": [
+    204800128,
+    "cdfd1377cb229f4ff97d1198ddf4e68e8da55b6913dd5c63d3d78149318ba001"
+   ],
+   "shard_index_0042.npy": [
+    204800128,
+    "a51c740c382eac53ee2c01e52150734dd121a7b762df18689323d392427da444"
+   ],
+   "shard_index_0043.npy": [
+    204800128,
+    "ca515f9f98eb35fff5c8e62fb1c869e9c120d5e2c7fd62ad232abb410400fb32"
+   ],
+   "shard_index_0044.npy": [
+    204800128,
+    "8ad09cbfcf62bdd4611c4638f2d4197e4c9c2cc4545fbdc3970d2187f2f33a8a"
+   ],
+   "shard_index_0045.npy": [
+    204800128,
+    "cb852dd117dd73fc661432b82e6242d1885bcc0947062d7ad043e1c228ae3999"
+   ],
+   "shard_index_0046.npy": [
+    204800128,
+    "91d7eb47779e92436d27da80678d451bd3a83cf3863eb5706ecbba47e6745096"
+   ],
+   "shard_index_0047.npy": [
+    204800128,
+    "06616fe6ef302129bd5f6b4799321e69e30ca97598cca96ad6fa6e9633a86488"
+   ],
+   "shard_index_0048.npy": [
+    204800128,
+    "9e9fd8e83123b47d88e5c24c7f168c8b28cc9f787ff555eec57ac3388c16d42f"
+   ],
+   "shard_index_0049.npy": [
+    204800128,
+    "38e4e357fb70185d45f5eb6bcd98c1da5e1c411241766706f939aa16ecf8e1fc"
+   ],
+   "shard_index_0050.npy": [
+    204800128,
+    "f1cd7eab76fb7628e95da0e4d3d07e75fbabac70956d785d5250d45b3056bd8a"
+   ],
+   "shard_index_0051.npy": [
+    204800128,
+    "6444c062bd80bd4cbee6035d4d00cc0d4b03d143966196d2216321da074019de"
+   ],
+   "shard_index_0052.npy": [
+    204800128,
+    "ba49a5adbe45f46a0e192f3c4ab4543ff634961f551bf2573095efb7924aa6b2"
+   ],
+   "shard_index_0053.npy": [
+    204800128,
+    "048b39e9d92f2a8c45613f36a65fa810b7c475c8da88b7b38e613342302cc778"
+   ],
+   "shard_index_0054.npy": [
+    204800128,
+    "55f5fc0afa14ca16d38a0de480eb9315e51cf677c5c4f8416fb8d12312da2432"
+   ],
+   "shard_index_0055.npy": [
+    204800128,
+    "145007aa7ecef914e179338ae388ca76ff8e2a00c21de52a77e80442236fea93"
+   ],
+   "shard_index_0056.npy": [
+    204800128,
+    "60c47167a61a53f77acffe0fc98ac020de4136079852b9950c809c0c0c5adc36"
+   ],
+   "shard_index_0057.npy": [
+    204800128,
+    "000b6f63ff48eb631ad7ac92dade29016c5977647542ae298c21fffcdddd7bbe"
+   ],
+   "shard_index_0058.npy": [
+    204800128,
+    "18f3ddf8b836b0c03ee68c78b12c06cb6f39868135ac31f80abe10ca872e66f8"
+   ],
+   "shard_index_0059.npy": [
+    204800128,
+    "85d3410d768ea6a0985ff68f6c3f030a003205b3eb9679d36646b3edba4a794d"
+   ],
+   "shard_index_0060.npy": [
+    204800128,
+    "8ca3ece9913a9a87e4f15c57daf4cf5ea81d0f51459e0f856d700c297bcc0a4a"
+   ],
+   "shard_index_0061.npy": [
+    204800128,
+    "b4aae388e0234d3b7ffcaed2351112e2cfc82f347fdc2e902a489cc13704c595"
+   ],
+   "shard_index_0062.npy": [
+    204800128,
+    "613df61164de7831bfdc398f1fd23682ca35c5e26a2e23c04e9cc953d71ffb9e"
+   ],
+   "shard_index_0063.npy": [
+    204800128,
+    "3889f7e84a58f9f0b7af1f3fbe577e1b8e4c7e238cf64f30ebd301719f20633c"
+   ],
+   "shard_index_0064.npy": [
+    204800128,
+    "630b8c5e99e5b60e02c0ed1602aafe2e295e75952fdaeae35af9231ebd964e82"
+   ],
+   "shard_index_0065.npy": [
+    204800128,
+    "cfae801ef824567bcb6c04533228cbde37325c1045f0aebc5dca8edb3bbebb6c"
+   ],
+   "shard_index_0066.npy": [
+    204800128,
+    "d9879ab41288d4837e538bcb41890db575844a371e68fa8196a824f29a43da75"
+   ],
+   "shard_index_0067.npy": [
+    204800128,
+    "c52e374490cb3c41659e5a9f8377e23c9ae048229ddd6bd300ca80459e4c7f0e"
+   ],
+   "shard_index_0068.npy": [
+    204800128,
+    "2d97ddb7c5ad3dc6ab77e08b74a084a8aca26b89acb1562bdbda47a9054c8f0f"
+   ],
+   "shard_index_0069.npy": [
+    204800128,
+    "e1663a19ac6c9ddbc2af2206fd964fcfec11feb67f6019c359e2ee5a7e0cb313"
+   ],
+   "shard_index_0070.npy": [
+    204800128,
+    "aaa0208d69d15c989460b83d3125981b0f6778c06cde6f6c0ed451a38ce97010"
+   ],
+   "shard_index_0071.npy": [
+    204800128,
+    "f72ca972e33f372403443375b2474e95abb7e3a86b7012b5e7082afe3ca369c6"
+   ],
+   "shard_index_0072.npy": [
+    204800128,
+    "8f3d12d33883ff4cb7d7bf5963e6299b5777ba8f4b1216533f00da8245fbed4f"
+   ],
+   "shard_index_0073.npy": [
+    204800128,
+    "2b4e09af047418dc99275e7fb27c94488bc9d28a00cb87bcb7fe202b87e09659"
+   ],
+   "shard_index_0074.npy": [
+    204800128,
+    "d50f8e5f2e1a1ce22d770cc32c904e0cbfd04de5fe8aa08ae642758e668e5a14"
+   ],
+   "shard_index_0075.npy": [
+    204800128,
+    "5de4a7cb5e24303524d221435e9c61b32d0f550fe67fab6b3340cefc57728a60"
+   ],
+   "shard_index_0076.npy": [
+    204800128,
+    "94d9b1456ee37f8543451cc1a073b366f308b28228315a4622ae7caa0a3fc3fc"
+   ],
+   "shard_index_0077.npy": [
+    204800128,
+    "04275f6c1f01c94b83468adfd31bf5a9244ce484b60f04adb55d8526a5260c5d"
+   ],
+   "shard_index_0078.npy": [
+    204800128,
+    "6242ac7e16f42351efa699a1f90127e7f62b8200a040ff83032661c28993569c"
+   ],
+   "shard_index_0079.npy": [
+    204800128,
+    "ce955fd73daee5e436cb3acd744b2f7735b2c1a44fbdbdf779265bd52728fc04"
+   ],
+   "shard_index_0080.npy": [
+    204800128,
+    "08d537afcba5fd3bef7f005433700549e0aa3995841cc80bddd869976654ff91"
+   ],
+   "shard_index_0081.npy": [
+    204800128,
+    "086ffc488f6cfc7eb049328dde2a15765d9665a98b9874a14763c8fae112b6be"
+   ],
+   "shard_index_0082.npy": [
+    204800128,
+    "0187f017e08075ded4d979e1fdabb5958fca0bf47fab997622a6f5d6924b055e"
+   ],
+   "shard_index_0083.npy": [
+    204800128,
+    "7209730003d0a7fa3ab6dbdba7811706e9c01e5aa700c9932b6c18428f5ca61e"
+   ],
+   "shard_index_0084.npy": [
+    204800128,
+    "cf842447b9daa09a53234c08ebde666a968669754bebf17b97d7f2945fb5d0b8"
+   ],
+   "shard_index_0085.npy": [
+    204800128,
+    "bc18bcb9a589e8c47fb5768ad31d3155df193bc24f8f9f1596aa5b95aab5a31d"
+   ],
+   "shard_index_0086.npy": [
+    204800128,
+    "b344a3b08192c42632e049d850c3cca3993e4bc6aa2f559b57fa14c99360fc9e"
+   ],
+   "shard_index_0087.npy": [
+    204800128,
+    "dc03fd4381d3505d4b77af8885662a1805b146481eb2e0b96d662692eb65359f"
+   ],
+   "shard_index_0088.npy": [
+    204800128,
+    "e1188abc1e0d235fd4c0a47ff1abb19a43b6824d97b678ad734fdffb1dac5863"
+   ],
+   "shard_index_0089.npy": [
+    204800128,
+    "dcd0c3f4032caff6d90d70e25bbef931ab99888597067643c2e881ffca8659e9"
+   ],
+   "shard_index_0090.npy": [
+    204800128,
+    "7822a5a2e6200cf3e9a0117e0710d92728cc9752f30537931eb0ac52e43ab928"
+   ],
+   "shard_index_0091.npy": [
+    204800128,
+    "06b308301cf60ad4d398abf874962778d7aa22f5420f51d9b055686ee756bac9"
+   ],
+   "shard_index_0092.npy": [
+    204800128,
+    "70dcc5f3d41284e98ce842fadea3371ef4f28f6c0d734096af10b98b47ef5413"
+   ],
+   "shard_index_0093.npy": [
+    204800128,
+    "0e942ae6bb36b572990cc336c4dcdea1c707d8a7c60a4ee5f7a3fdc5641ed046"
+   ],
+   "shard_index_0094.npy": [
+    204800128,
+    "826f31f150c006ce0a6bd845ffefe8f101d52068f7fdffc054643b2f77a9df95"
+   ],
+   "shard_index_0095.npy": [
+    204800128,
+    "583383942035c2610ef7354474c5de4490d3d82961ca92dca1c6cd4a142278b1"
+   ],
+   "shard_index_0096.npy": [
+    204800128,
+    "d7a4eb60f57218d4bc4f9a02af4810e6160e0120d18006ca88bfe78162529237"
+   ],
+   "shard_index_0097.npy": [
+    204800128,
+    "bb4e12622c476274433e9d8cd54dfedb41c9543dc614ddf7fbbfcca0937bf141"
+   ],
+   "shard_index_0098.npy": [
+    204800128,
+    "520b3c30deded4f5639d92d63959a376e74d63569cd43b93e4b9401c1565eec7"
+   ],
+   "shard_index_0099.npy": [
+    204800128,
+    "95d6ee8be7be58b1965b7f9515e6ee6522c47bf3581548805c1793a8d2d3eb25"
+   ],
+   "shard_index_0100.npy": [
+    204800128,
+    "1fb328ff326297f618841436209926ec1a3f9bc9e747552f390534752d91a6e9"
+   ],
+   "shard_index_0101.npy": [
+    204800128,
+    "600184b0a9d094a8f0f367f759a11c4ec1dd55b39afa779ead8ea8eac41133d0"
+   ],
+   "shard_index_0102.npy": [
+    204800128,
+    "03f74db6167cd098ee206835f9c4ddbcf969ae793a74309abfd5c6bf3201a8ca"
+   ],
+   "shard_index_0103.npy": [
+    204800128,
+    "ab9f05d4a3a98b01f11d15554adf5d1017d0163c39083ec19065a3de40f7e9b4"
+   ],
+   "shard_index_0104.npy": [
+    204800128,
+    "d095091895f752e23dc02111e0b23863b4f9c4a839fd7ec14cb9979314237e8d"
+   ],
+   "shard_index_0105.npy": [
+    204800128,
+    "ebf3adde087dbd8454b2177bec23a1e7321e565e9f1a43c8c13338a356d1beb0"
+   ],
+   "shard_index_0106.npy": [
+    204800128,
+    "bbfb80504dd3673c4215d7ecb6fbd535a934368f69b95de0913d04db99cc6e10"
+   ],
+   "shard_index_0107.npy": [
+    204800128,
+    "0cfeab95509d2a663074dcafa40e309bf89d8a0d183956a3a91b4b19c1f87ac5"
+   ],
+   "shard_index_0108.npy": [
+    204800128,
+    "a423977b92dbab366eb6450d8f86e7a61cc8c7d2208e131e97e9fab8883585e7"
+   ],
+   "shard_index_0109.npy": [
+    204800128,
+    "12de9c3c82b242d4e49efa36d0169c12466ec82eae275147414dc1ce24a1b1cc"
+   ],
+   "shard_index_0110.npy": [
+    204800128,
+    "115d09492080afbdd5bb6a372f601c8a47a7f46de1805cd7d4e4674a9434cb6c"
+   ],
+   "shard_index_0111.npy": [
+    204800128,
+    "9cf097c384a3fb4b3f9a897a99cccc26e92392f6f69a2a87ebf17f1858bfcaa3"
+   ],
+   "shard_index_0112.npy": [
+    204800128,
+    "b7018aa8a8e8fd21a34e5a3726fef27ad9e342af5f6c933445ae11ba50cdce92"
+   ],
+   "shard_index_0113.npy": [
+    204800128,
+    "d7b2bd05f9f84b7727975d7b42be17bb1e4562aa5204a9b3c8aa847f65fe915d"
+   ],
+   "shard_index_0114.npy": [
+    204800128,
+    "7742313289d51a33e9ab2dc655298eeac08ce34b8f9486e476402dd97d68f12c"
+   ],
+   "shard_index_0115.npy": [
+    204800128,
+    "73e956713fc82c6bd4621d2ac0d2c5aa41c13073bd1643106f497ecc92d306fd"
+   ],
+   "shard_index_0116.npy": [
+    204800128,
+    "ff664a33483cf04f123b36e8e3d01174ee9d1dfbbd55d59a41635e99c43db6c8"
+   ],
+   "shard_index_0117.npy": [
+    204800128,
+    "b9815b6792adfcd6b2c1196fb2ee096a6902e319c70f603be779a84ccab177e1"
+   ],
+   "shard_index_0118.npy": [
+    204800128,
+    "cf842dccf9009a912001a21f96cd93192ee0c2715ef6b684149a83da96f9a0b8"
+   ],
+   "shard_index_0119.npy": [
+    204800128,
+    "59574f43619ba1176000d717800e0dab96cb17d452399772a4617d0f76039a97"
+   ],
+   "shard_index_0120.npy": [
+    204800128,
+    "747bb833008e903cba8c0ed5a94935462e529f4b876ae2040eb26dcd718d8da0"
+   ],
+   "shard_index_0121.npy": [
+    204800128,
+    "8773733a35b20226c4196943a19b7a46063997e41eb3d6b9b42e29eed09bdf54"
+   ],
+   "shard_index_0122.npy": [
+    204800128,
+    "bcf9f109219fa658620c0cd45993fa121e9c9612748937572ee23c8db977e479"
+   ],
+   "shard_index_0123.npy": [
+    204800128,
+    "e8f12fa4846057f66e5468bbaec8b4d24467e93a1f41f75008bd207e9e3b2f6f"
+   ],
+   "shard_index_0124.npy": [
+    204800128,
+    "fa70718960aea08c36a236afb168f4f5230f204675f1b7b10bdd3f9577b2d9e8"
+   ],
+   "shard_index_0125.npy": [
+    204800128,
+    "9349dc0adc01f57c7d1e72fdc4719a0aaf2ae6daa825910d2394f7bddd7f137f"
+   ],
+   "shard_index_0126.npy": [
+    204800128,
+    "c28b2920cc2b9e00c18ad323baddd763c9028a1ccc4a9bee98c27e948bed4d0c"
+   ],
+   "shard_index_0127.npy": [
+    204800128,
+    "ee4a61b7abb6d1e08d1bf885335c7b45822f6d4fbcd4bee487aee15449b673f1"
+   ],
+   "shard_index_0128.npy": [
+    204800128,
+    "baad76e6ccb859d07cc24f6dbd0880558a5850373c03a2d07c88eb0851fc0c7f"
+   ],
+   "shard_index_0129.npy": [
+    204800128,
+    "819ae7669b788b69308ccaaed72789f8d6dc534d58b91b65239373f52f28db30"
+   ],
+   "shard_index_0130.npy": [
+    204800128,
+    "65f420db8fb01e5be42ee39a6f1d7d9a3ac89ea2dd82872352f503fcc454e8bd"
+   ],
+   "shard_index_0131.npy": [
+    204800128,
+    "d4c0380cd0f58356a250985e2142f92bf8f39814c8db784d7a1f597d385dcfbb"
+   ],
+   "shard_index_0132.npy": [
+    204800128,
+    "34209081e9e4c3c74330cccfaf69deecadb5fe241ac5956165d580df1659ebd2"
+   ],
+   "shard_index_0133.npy": [
+    204800128,
+    "5afb387083be918a759c7c768d5d990a8f8b7b45e85ce04963689f06b6494ef9"
+   ],
+   "shard_index_0134.npy": [
+    204800128,
+    "3d936d9fe81847e84e9b881b8f5d523a8d03f138c28d29c79ea367dc2c23f8ad"
+   ],
+   "shard_index_0135.npy": [
+    204800128,
+    "57df887abc8da63bd222969a90ad0a5639c1f322a52c45179cd3a9f6027b98d6"
+   ],
+   "shard_index_0136.npy": [
+    204800128,
+    "99710f43f50b9189edb8d26b6e5c077de10ed5b51159cfd1d261da8365a735f6"
+   ],
+   "shard_index_0137.npy": [
+    204800128,
+    "bb0c208e41e42a0603011b2b567d568db2ce53aab0f29eca6062b25afd29e31d"
+   ],
+   "shard_index_0138.npy": [
+    204800128,
+    "4cf8678de220341bd1d5db29772a67908444018ce841f998ddd0f963cffc381e"
+   ],
+   "shard_index_0139.npy": [
+    204800128,
+    "51122198dca6ab81bbdb9e2508123ecb2efcd1fdad4d9f1921940091c82cbb14"
+   ],
+   "shard_index_0140.npy": [
+    204800128,
+    "d240cef8d8883dc75c4c13883d4d97fff4e09cc1ea559d73de457d5774596a5e"
+   ],
+   "shard_index_0141.npy": [
+    204800128,
+    "ddf97b5388acde87b006ee021a749c196ae1d8636acda4ac8c25dff331469fa4"
+   ],
+   "shard_index_0142.npy": [
+    204800128,
+    "ecbe92c073cab18b329b179ad094554583de263dc9033813e953e4312f592b8f"
+   ],
+   "shard_index_0143.npy": [
+    204800128,
+    "b91ac6261fc9574fa65bb4e4d222f72c1d30ec9866185e88fe89dc1c371696ff"
+   ],
+   "shard_index_0144.npy": [
+    204800128,
+    "d9f888e6665cb5618807b7ceb2bee2ffea59246148fe6e1ac7f17143995585e3"
+   ],
+   "shard_index_0145.npy": [
+    204800128,
+    "67682218f6319efacd3065854a28b25eac182b6c24357cdf9833bc48937c4e94"
+   ],
+   "shard_index_0146.npy": [
+    204800128,
+    "95c71fea78291c92c35b80966484b3ddc3a76c2113b7b7a0560b263c7682066b"
+   ],
+   "shard_index_0147.npy": [
+    204800128,
+    "49647b92e61123c5b87c314161552bdf806c1f82fbc58f333c47c9060d5d3a93"
+   ],
+   "shard_index_0148.npy": [
+    204800128,
+    "0a389693cccd1a6cd3e93139a566410f65cd6bcc8255b571d6ca1d45ac97b753"
+   ],
+   "shard_index_0149.npy": [
+    204800128,
+    "c22fec9afb32745265f143370ea3c5f541a00d10028d7cf85ba838a6bd4f0451"
+   ],
+   "shard_index_0150.npy": [
+    204800128,
+    "bab3a268b98ed952177cb5b54ae021fb597852552b4e04861f6915e117786a72"
+   ],
+   "shard_index_0151.npy": [
+    204800128,
+    "0e2d7ce5b9df7673456fd8c604c87dd9b5971bae072bfda78216a6d35da0c3a5"
+   ],
+   "shard_index_0152.npy": [
+    204800128,
+    "8e1b7b58398249ab3a88b025f8fb4898b4aee9d402bd2181ca12ca5ed99c2214"
+   ],
+   "shard_index_0153.npy": [
+    204800128,
+    "7c3f23308c8b493903fa781ab3caf51e9b8bd91642dc21d94d14507662d13b87"
+   ],
+   "shard_index_0154.npy": [
+    204800128,
+    "3b561e1fb36254043fbe73d543d2509bf356859fc0016e26b9e19cf7c41f4efc"
+   ],
+   "shard_index_0155.npy": [
+    204800128,
+    "f0359aba6978aea6381557376bf0305b4e6a5bdeea7df07d6077b57332ba9699"
+   ],
+   "shard_index_0156.npy": [
+    204800128,
+    "f2be2d30062e284c8b7eadab866928ea67ff6de94060d4c4793dc44c6e18ffcc"
+   ],
+   "shard_index_0157.npy": [
+    204800128,
+    "c2c1ffa238de3bb85cc094fc5c67948da031bfc1a6110b60f4625445f2ddc41f"
+   ],
+   "shard_index_0158.npy": [
+    204800128,
+    "fc3afbabbeb6c7360e1fe86fb087860e66b36469a8c628366decb122d47cfb6f"
+   ],
+   "shard_index_0159.npy": [
+    204800128,
+    "4c57c496aac7f3dc7f8ad2049afd65393f6bc92f0d9ef7e8fa9a5668a74c02ad"
+   ],
+   "shard_index_0160.npy": [
+    204800128,
+    "d25c70456bf2f04ce02937d50172ae9f1b61e185e2428eba24648d054bbecae7"
+   ],
+   "shard_index_0161.npy": [
+    204800128,
+    "e9e11a15fbe7b494c7d82b8aa0b7619f05a39a1cfa8bb24e51fe7336c1303112"
+   ],
+   "shard_index_0162.npy": [
+    204800128,
+    "21de3411cd03b4a191b88f9577668c49a8507ca07e6005d9f70e49e0246d7e5f"
+   ],
+   "shard_index_0163.npy": [
+    204800128,
+    "dd753f802ee0a4dd381294f68082e09930870428b1b6888d49a0372e33a9110e"
+   ],
+   "shard_index_0164.npy": [
+    204800128,
+    "7f5e3eedb6d63000a85dbb07cee5e3a898bc2f53da9486ac45da22d36af83c68"
+   ],
+   "shard_index_0165.npy": [
+    204800128,
+    "59285a72c3481b4aebc4fba2ef7ce9b45f503dd0ba77006720f4a9da11723c92"
+   ],
+   "shard_index_0166.npy": [
+    204800128,
+    "453444a2275e8ba590d5a8d109150113fd54456be8a14a93d5b918531c7d0122"
+   ],
+   "shard_index_0167.npy": [
+    204800128,
+    "56f358249adefc046895ffb30fd895a706a32532599e734d2a5373c4d168563e"
+   ],
+   "shard_index_0168.npy": [
+    204800128,
+    "ed360795533002122bfa16b8ab2b6b70cfeacbf3af83616b1bed613a97eb22a6"
+   ],
+   "shard_index_0169.npy": [
+    204800128,
+    "a08e758d5ae885dc5a41b63df01da6a7fcab3a174a50613a312d0cddbc1b9f2e"
+   ],
+   "shard_index_0170.npy": [
+    204800128,
+    "9121899e1705cdf55f2b94d39c0837576431d4f341adb61b59c82fdc4a7d3d32"
+   ],
+   "shard_index_0171.npy": [
+    204800128,
+    "6020384fd74ef703b096ea712e90cd8d73725ca6849231017b92f754e3a49473"
+   ],
+   "shard_index_0172.npy": [
+    204800128,
+    "893a3358070c60253f9e28c541f0fae63843f23dd15860e57b426960ec43aeb6"
+   ],
+   "shard_index_0173.npy": [
+    204800128,
+    "14dc23938f6167caf937719b1583d23f223c5c3ed43a3df773879335a22032db"
+   ],
+   "shard_index_0174.npy": [
+    204800128,
+    "db3e96e2569ec96decd0e50071afeb35b3524cec132edbb5b69a1a67e4cf1c68"
+   ],
+   "shard_index_0175.npy": [
+    204800128,
+    "e88aa45f77524f49a3f73b7123e7d338dc86500085a263f22a8805ed323845e6"
+   ],
+   "shard_index_0176.npy": [
+    204800128,
+    "7b41af470dc88164123652ad823c06da61e0ca1e01b97d006565d09f4e6925a7"
+   ],
+   "shard_index_0177.npy": [
+    204800128,
+    "884c93e3bc9056d913de3032893accc32261041a528fd37a7f7a8af490c182c1"
+   ],
+   "shard_index_0178.npy": [
+    204800128,
+    "49480d70b8a965e780d7d768850bf3f658da2003a10b81b80559c1126243471f"
+   ],
+   "shard_index_0179.npy": [
+    204800128,
+    "47c8f5fee767d6f0e3cf382569baf5cb0b8f0e37ccb8393375c320cb028ffdac"
+   ],
+   "shard_index_0180.npy": [
+    204800128,
+    "daa8f221281b5383ec844fe3774451ca6fc03d1ae809f79c792fa9e12aed0baf"
+   ],
+   "shard_index_0181.npy": [
+    204800128,
+    "1b752b51bd2007180072c0d310aa516f8bea95255dd9e262730c10f93522efd8"
+   ],
+   "shard_index_0182.npy": [
+    204800128,
+    "0fa8f69b02b4d7980599c8c7ae67d189240361818557dc2ef301a169cc65c399"
+   ],
+   "shard_index_0183.npy": [
+    204800128,
+    "8c01a6c21c27753395c57c3df519fb6ffb91e26c7ebcd9f8608773f6c0968839"
+   ],
+   "shard_index_0184.npy": [
+    204800128,
+    "efdaffeca901d28381beb7bfda12e3601682d8f4a6cae501818575493a33f16d"
+   ],
+   "shard_index_0185.npy": [
+    204800128,
+    "6328fb5f76091cd09fbecf1b3408de77718236fd92639fd7de272c60f52a38d7"
+   ],
+   "shard_index_0186.npy": [
+    204800128,
+    "c6924c0f40ae5571ce25b8008299bf295369286e369450fc0b1aa8207087562d"
+   ],
+   "shard_index_0187.npy": [
+    204800128,
+    "d067159169167735df6942d53f90d02f2a5bdf505bca5e7cb23d9f31ac0efaf0"
+   ],
+   "shard_index_0188.npy": [
+    204800128,
+    "d28d467dbdf48d6bd77993cb208d4b9d9da46d14289e8c4332521592bc5bbcdf"
+   ],
+   "shard_index_0189.npy": [
+    204800128,
+    "8dfa1bd5a519ee5df5d35ea4dc4084b42db30277d59af8152ffbea799ac8b5ce"
+   ],
+   "shard_index_0190.npy": [
+    204800128,
+    "e01720c594ca732d5ccb037a94a7916e6ac3a4bf5237d93112507c757fb2746b"
+   ],
+   "shard_index_0191.npy": [
+    204800128,
+    "2caeeaa49de3f9f3f1d69a5a1a746dfd21ba615b4e05f6da25a5885e35202788"
+   ],
+   "shard_index_0192.npy": [
+    204800128,
+    "ee7791a323aba5f9b6556135b1ced6db62282b8ada07f7da5c6441d95d2945a9"
+   ],
+   "shard_index_0193.npy": [
+    204800128,
+    "9274847d0c4e85f876073c03e3c34fe2a3855447d1953a1040c018ad47d20811"
+   ],
+   "shard_index_0194.npy": [
+    204800128,
+    "e2858d139568df00539cf5080fcaa9980c0c8b8e5fdf19b81f23239e924aacfc"
+   ],
+   "shard_index_0195.npy": [
+    204800128,
+    "25cc515b4e5243ee418fee37b686a91ae8ca4c1efcb2f260fa6adb7bc7fa9c0d"
+   ],
+   "shard_index_0196.npy": [
+    204800128,
+    "f35123d5e71ecfd644bdd48018877d57d01fda462464ca0b856997b36e80ab2c"
+   ],
+   "shard_index_0197.npy": [
+    204800128,
+    "06547c53db1bca403de39c9bf22260e7715470d705266105c9b2b608b2257eb4"
+   ],
+   "shard_index_0198.npy": [
+    204800128,
+    "fc04406bfb71873c29be149660bb5dee77f51624ecba99621d6ec1a2627c5af2"
+   ],
+   "shard_index_0199.npy": [
+    204800128,
+    "d64a83fbbf5e615175ef50f0b72b263330b42ec3639e3150a5cd75d83acc1145"
+   ],
+   "shard_index_0200.npy": [
+    204800128,
+    "d3d40cf7be01187b897161db7833e5f17d2fbbce14bfee294f1485501f530fb1"
+   ],
+   "shard_index_0201.npy": [
+    204800128,
+    "060d309c67d14ce1a5d594b978684024040f830f5bb3c0c537211b2e4e1c7e46"
+   ],
+   "shard_index_0202.npy": [
+    204800128,
+    "29c3bac485d98aabd14ddf1b5ac66ab49c13d88ddf496838759d0bdca69f381c"
+   ],
+   "shard_index_0203.npy": [
+    204800128,
+    "82b8bb93297d815917b5e7f45972745fe0f436410674ec10a9b0f960a86d7d8d"
+   ],
+   "shard_index_0204.npy": [
+    204800128,
+    "b83a89a53f94bd2d0e455024834c83cb021bd6f3e955896686e84be052e753fe"
+   ],
+   "shard_index_0205.npy": [
+    204800128,
+    "d3fcda1c66bee7dfa0f749c67ced1774fdbcf3d517b054d20abf8dc0a2205df8"
+   ],
+   "shard_index_0206.npy": [
+    204800128,
+    "5cb04984046670c0bfda7f98a09fde84c0f175a8bbd5a806942b35a24dbf90d7"
+   ],
+   "shard_index_0207.npy": [
+    204800128,
+    "abd68caa9d08edefdd3decdc0f6dfe6e4b9129ffdec8263164d61f8ddfc1cf5b"
+   ],
+   "shard_index_0208.npy": [
+    204800128,
+    "8aa348ff58b33aa75f27b6b93030da628820cb9fe95de1b728c75f99f884c772"
+   ],
+   "shard_index_0209.npy": [
+    204800128,
+    "42bfe77e7aaab5f28eb419eabe0422eb5f1cdf57f4a379010f7c3a1e1779aa76"
+   ],
+   "shard_index_0210.npy": [
+    31383680,
+    "c0957453dbe20fca190c08ef55b63a8f9b5184a7bca26b36cfc7376000899408"
+   ]
+  }
+ }
+}

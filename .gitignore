@@ -18,3 +18,7 @@
 
 /demo-env/
 /models/
+/demo/*.so
+/*.log
+/server.pid
+/.curl-demo/

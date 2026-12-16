@@ -1,0 +1,3 @@
+export PYTHONPATH="$PWD/src:$PWD"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=8
+export PATH="$PWD/demo-env/bin:$PATH"

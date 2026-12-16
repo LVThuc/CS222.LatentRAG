@@ -1,4 +1,4 @@
-"""Resume pinned public checkpoint downloads. No corpus downloads."""
+"""Resume pinned checkpoint downloads or, with WIKI_ONLY=1, fetch Wiki18."""
 import concurrent.futures as cf
 import hashlib
 import json
@@ -9,7 +9,7 @@ import tempfile
 import time
 
 BLOCK = 64 * 1024**2
-manifest = json.loads(Path(__file__).with_name('manifest.json').read_text())
+manifest = json.loads(Path(__file__).with_name('wiki.json' if os.getenv('WIKI_ONLY') else 'manifest.json').read_text())
 
 
 def part(job):
