@@ -13,11 +13,5 @@
 .vscode/
 .DS_Store
 
-# LaTeX build artifacts
-latentrag-slides/*.aux
-latentrag-slides/*.log
-latentrag-slides/*.nav
-latentrag-slides/*.out
-latentrag-slides/*.snm
-latentrag-slides/*.toc
-latentrag-slides/*.vrb
+# Local presentation slides & scripts (not part of code repo)
+/latentrag-slides/
