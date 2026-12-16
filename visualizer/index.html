@@ -121,12 +121,18 @@ async function infer(){
    pane.lastChild.querySelector('p').textContent=value
    return
   }
+  if(label==='Searching')pane.dataset.searchStart=t
   const item=document.createElement('article')
   item.className=label.toLowerCase().replaceAll(' ','-')
   const title=document.createElement('b')
   title.textContent=(label==='Tokens'?'Model output':label)+' · '+seconds
   item.append(title)
   if(label==='Results'){
+   if(pane.lastChild.className==='searching'){
+    const ms=Math.round(1000*(t-Number(pane.dataset.searchStart)))
+    title.textContent='Wikipedia 2018 · '+ms+' ms retrieval'
+    pane.lastChild.remove()
+   }
    value.forEach((doc,i)=>{
     const details=document.createElement('details'),summary=document.createElement('summary')
     const [head,...lines]=doc.split('\n')
